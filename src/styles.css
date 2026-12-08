@@ -7,6 +7,7 @@
   --amber:#e69a00; --amber-ink:#7a5200; --amber-b:#ffb020;
   --green:#1e7a46; --green-b:#34d17b; --red:#b91c1c;
   --tint-blue:#e8eef7; --tint-green:#e6f4ec; --tint-red:#fdecec; --tint-amber:#fdf3dc;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 body{margin:0;font-family:'Segoe UI','Trebuchet MS',Verdana,system-ui,sans-serif;background:var(--porcelain);color:var(--ink)}
 ::selection{background:var(--midnight);color:#fff}
@@ -32,6 +33,8 @@ a{color:var(--cobalt)}
 .top-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
 .mode-chip{background:var(--panel);border:1px solid var(--line-d);color:#dbe4f0;font-size:12px;font-weight:600;padding:5px 9px;border-radius:999px;max-width:180px;overflow:hidden;text-overflow:ellipsis}
 .btn{border:0;border-radius:999px;padding:11px 20px;font-weight:700;font-size:14px;background:var(--midnight);color:#fff}
+.btn, .paket, .opt, .palette button { transition: transform 160ms var(--ease-out); }
+.btn:active, .paket:active, .opt:active, .palette button:active { transform: scale(0.97); }
 .btn:hover{background:var(--panel)}
 .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
 .btn.ghost:hover{border-color:var(--midnight)}
