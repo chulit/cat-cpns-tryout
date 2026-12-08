@@ -423,7 +423,7 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
 
         <div className="card timetable-card">
           <h2>Formasi CPNS 2026 — ringkas</h2>
-          <p className="muted">Total 154.052 formasi. Pendaftaran 27 November–15 Desember 2026, SKD 19 Januari–7 Februari 2027, SKB Februari–Maret 2027. Kehutanan 70.000, dosen &amp; tenaga kependidikan 26.614, tenaga kesehatan 13.362.</p>
+          <p className="muted">Total 154.052 formasi. Pendaftaran 27 November–21 Desember 2026, SKD 2–21 Februari 2027, SKB CAT 30 Maret–6 April 2027. Kehutanan 70.000, dosen &amp; tenaga kependidikan 26.614, tenaga kesehatan 13.362.</p>
           <button className="btn dark small" onClick={() => go('formasi')}>Lihat info formasi</button>
         </div>
 
@@ -657,7 +657,7 @@ function FormasiScreen({ go }) {
     <div className="wrap" style={{ paddingTop: 20 }}>
       <div className="card">
         <h2>Formasi CPNS 2026</h2>
-        <p className="muted">Total 154.052 formasi. Pendaftaran 27 November–15 Desember 2026 melalui SSCASN BKN. SKD 19 Januari–7 Februari 2027, SKB Februari–Maret 2027. Pendaftaran gratis — waspada pihak yang menjanjikan kelulusan.</p>
+        <p className="muted">Total 154.052 formasi. Pendaftaran 27 November–21 Desember 2026 melalui SSCASN BKN. SKD 2–21 Februari 2027, SKB CAT 30 Maret–6 April 2027. Pendaftaran gratis — waspada pihak yang menjanjikan kelulusan.</p>
         <table className="table"><thead><tr><th>Bidang</th><th>Jumlah</th><th>Keterangan</th></tr></thead>
           <tbody>{FORMASI_2026.map((f) => (<tr key={f.bidang}><td>{f.bidang}</td><td>{f.jumlah.toLocaleString('id-ID')}</td><td>{f.ket}</td></tr>))}</tbody></table>
         <p className="muted">Satu pelamar hanya boleh memilih satu instansi dan satu jabatan. Periksa kesesuaian kualifikasi pendidikan dan lokasi penempatan sebelum memilih.</p>
