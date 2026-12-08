@@ -236,14 +236,17 @@ export default function App() {
     if (needLogin()) return
     setConfirmStart({ m, p, drill: drill || null })
   }
-  function startExam(m, p, drill, timed = true) {
+  function startExam(m, p, drill, timed = true, customMinutes = null) {
     if (needLogin()) return
     const qs = questionsFor(m, p, drill)
-    const minutes = MODES[m].menit
+    const minutes = customMinutes || MODES[m].menit
     const baseLabel = m === 'drill' ? `${MODES[m].label} • ${drill}` : `${MODES[m].label} • Paket ${p}`
+    const label = timed
+      ? (customMinutes && customMinutes !== MODES[m].menit ? `${baseLabel} • ${customMinutes} mnt` : baseLabel)
+      : `${baseLabel} • Tanpa timer`
     const ex = {
       id: `${m}-${p}-${Date.now()}`, mode: m, paket: p, drill: drill || null,
-      label: timed ? baseLabel : `${baseLabel} • Tanpa timer`,
+      label,
       questions: qs, answers: {}, flags: [], current: 0,
       timed, startedAt: Date.now(),
       endsAt: timed ? Date.now() + minutes * 60 * 1000 : null, totalMenit: timed ? minutes : null,
@@ -325,9 +328,16 @@ export default function App() {
           <div className="modal-backdrop" onClick={() => setConfirmStart(null)}>
             <div className="card modal" role="dialog" aria-modal="true" aria-label="Konfirmasi mulai ujian" onClick={(e) => e.stopPropagation()}>
               <h2 style={{ marginTop: 0 }}>Mulai {MODES[confirmStart.m].label}?</h2>
-              <p className="muted">{confirmStart.m === 'drill' ? `Latihan subtopik: ${confirmStart.drill}` : `Paket ${confirmStart.p} • ${questionsFor(confirmStart.m, confirmStart.p, confirmStart.drill).length} soal`} • {MODES[confirmStart.m].menit} menit kalau pakai timer.</p>
+              <p className="muted">{confirmStart.m === 'drill' ? `Latihan subtopik: ${confirmStart.drill}` : `Paket ${confirmStart.p} • ${questionsFor(confirmStart.m, confirmStart.p, confirmStart.drill).length} soal`} • {confirmStart.m === 'full' ? 'Timer resmi 100 menit, atau 110 menit buat latihan lebih santai.' : `${MODES[confirmStart.m].menit} menit kalau pakai timer.`}</p>
               <p className="muted">Pilih dulu cara mengerjakannya:</p>
-              <button className="btn block" style={{ marginBottom: 10 }} onClick={() => startExam(confirmStart.m, confirmStart.p, confirmStart.drill, true)}>Dengan timer — {MODES[confirmStart.m].menit} menit, seperti ujian asli</button>
+              {confirmStart.m === 'full' ? (
+                <>
+                  <button className="btn block" style={{ marginBottom: 10 }} onClick={() => startExam(confirmStart.m, confirmStart.p, confirmStart.drill, true, 100)}>Dengan timer — 100 menit, sesuai aturan resmi</button>
+                  <button className="btn block" style={{ marginBottom: 10 }} onClick={() => startExam(confirmStart.m, confirmStart.p, confirmStart.drill, true, 110)}>Dengan timer — 110 menit, tambahan 10 menit</button>
+                </>
+              ) : (
+                <button className="btn block" style={{ marginBottom: 10 }} onClick={() => startExam(confirmStart.m, confirmStart.p, confirmStart.drill, true)}>Dengan timer — {MODES[confirmStart.m].menit} menit, seperti ujian asli</button>
+              )}
               <button className="btn ghost block" style={{ marginBottom: 10 }} onClick={() => startExam(confirmStart.m, confirmStart.p, confirmStart.drill, false)}>Tanpa timer — latihan santai, tanpa batas waktu</button>
               <button className="btn ghost block" onClick={() => setConfirmStart(null)}>Batal</button>
             </div>
