@@ -122,8 +122,15 @@ a{color:var(--cobalt)}
 .error{background:var(--tint-red);border:1px solid #fecaca;color:var(--red);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 
 /* --- start confirmation modal --- */
-.modal-backdrop{position:fixed;inset:0;z-index:40;background:rgba(7,20,38,.6);display:flex;align-items:center;justify-content:center;padding:16px}
-.modal{max-width:520px;width:100%;margin:0}
+.modal-backdrop{position:fixed;inset:0;z-index:40;background:rgba(7,20,38,.6);display:flex;align-items:center;justify-content:center;padding:16px;transition:opacity 300ms var(--ease-out)}
+.modal{max-width:520px;width:100%;margin:0;transition:opacity 300ms var(--ease-out),transform 300ms var(--ease-out)}
+@starting-style {
+  .modal-backdrop { opacity: 0; }
+  .modal { opacity: 0; transform: scale(0.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop, .modal { transition: opacity 200ms ease; transform: none; }
+}
 .modal .btn.block{width:100%;text-align:left}
 
 /* --- exam: riding the line --- */
