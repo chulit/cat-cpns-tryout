@@ -70,9 +70,9 @@ function JourneyMap({ done = false, lulus = null }) {
           <circle cx="690" cy={k === 'TWK' ? 88 : k === 'TIU' ? 100 : 112} r="9" fill={done ? '#34d17b' : '#10294f'} stroke="#fff" strokeWidth="2" />
         </g>
       ))}
-      <text x="20" y="48" fill="#fff" fontSize="12" fontWeight="700">TWK • 30</text>
-      <text x="20" y="98" fill="#fff" fontSize="12" fontWeight="700">TIU • 35</text>
-      <text x="20" y="148" fill="#fff" fontSize="12" fontWeight="700">TKP • 45</text>
+      <text x="20" y="38" fill="#fff" fontSize="12" fontWeight="700">TWK • 30</text>
+      <text x="20" y="88" fill="#fff" fontSize="12" fontWeight="700">TIU • 35</text>
+      <text x="20" y="138" fill="#fff" fontSize="12" fontWeight="700">TKP • 45</text>
       <text x="330" y="82" fill="#a9bcd6" fontSize="11" fontWeight="700">STASIUN PAKET</text>
       <text x="640" y="196" fill="#a9bcd6" fontSize="11" fontWeight="700">LULUS</text>
     </svg>
