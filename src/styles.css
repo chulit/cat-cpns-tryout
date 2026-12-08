@@ -152,7 +152,6 @@ a{color:var(--cobalt)}
 .chip.twk{background:#fdecec;color:#8f1d1d}
 .chip.tiu{background:#e6eefc;color:#1d4fa8}
 .chip.tkp{background:var(--tint-amber);color:var(--amber-ink)}
-.chip.year{background:#fff;border:1px solid var(--line);color:var(--muted)}
 .chip.flag{background:var(--tint-amber);color:var(--amber-ink)}
 .timer{font-weight:800;font-size:18px;color:var(--red);font-variant-numeric:tabular-nums}
 .timer.ok{color:var(--ink)}

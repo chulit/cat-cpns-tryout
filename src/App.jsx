@@ -230,11 +230,27 @@ export default function App() {
     if (!user) { go('auth'); return true }
     return false
   }
+  // Jaminan: satu sesi tidak boleh berisi soal yang sama dua kali.
+  // Kunci = teks soal + gambar (soal figural dengan teks sama tapi gambar
+  // beda itu soal yang berbeda). Data hari ini sudah bersih (audit: 0 duplikat
+  // di semua paket, kategori, dan drill); penjaga ini supaya duplikat tidak
+  // bisa lolos diam-diam kalau bank soal berubah di kemudian hari.
+  function dedupeQuestions(qs) {
+    const seen = new Set()
+    const out = []
+    for (const q of qs) {
+      const k = q.soal + (q.figure ? ' |FIG:' + JSON.stringify(q.figure) : '')
+      if (seen.has(k)) { console.warn('Soal berulang dihapus dari sesi:', q.id, q.soal.slice(0, 60)); continue }
+      seen.add(k)
+      out.push(q)
+    }
+    return out
+  }
   function questionsFor(m, p, drill) {
     const pkg = PACKAGES.find((x) => x.huruf === p) || PACKAGES[0]
-    if (m === 'full') return pkg.soal
-    if (m === 'drill') return getDrill(drill)
-    return pkg.soal.filter((q) => q.kategori === m)
+    if (m === 'full') return dedupeQuestions(pkg.soal)
+    if (m === 'drill') return dedupeQuestions(getDrill(drill))
+    return dedupeQuestions(pkg.soal.filter((q) => q.kategori === m))
   }
   function askStart(m, p, drill) {
     if (needLogin()) return
@@ -564,7 +580,6 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
         <div className="exam-card">
           <div className="qmeta">
             <span className="chip">{exam.label}</span>
-            <span className="chip year">Bank Soal {q.tahun}</span>
             <span className={`chip ${q.kategori.toLowerCase()}`}>{q.kategori} • {q.subtopik}</span>
             <span className="chip">Soal {exam.current + 1} dari {exam.questions.length}</span>
             {timed
@@ -680,7 +695,7 @@ function ReviewScreen({ review, go }) {
     <div className="wrap" style={{ paddingTop: 20 }}>
       <div className="card">
         <h2>Pembahasan — {review.label}</h2>
-        <p className="muted">Hasil simulasi terakhir akun Anda. Setiap soal menampilkan tahun bank soalnya, jawaban Anda, kunci, dan pembahasan. Rumus yang relevan ditampilkan di soal TIU terkait.</p>
+        <p className="muted">Hasil simulasi terakhir akun Anda. Setiap soal menampilkan jawaban Anda, kunci, dan pembahasan. Rumus yang relevan ditampilkan di soal TIU terkait.</p>
         <div className="filter-row">
           {[['semua', 'Semua'], ['salah', 'Hanya yang salah'], ['ragu', 'Hanya ragu-ragu'], ['kosong', 'Hanya yang tidak dijawab']].map(([k, l]) => (
             <button key={k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{l}</button>
@@ -696,7 +711,6 @@ function ReviewScreen({ review, go }) {
           <div key={q.id} className={`rev ${cls}`}>
             <div className="qmeta">
               <span className="chip">Soal {i + 1}</span>
-              <span className="chip year">Bank Soal {q.tahun}</span>
               <span className={`chip ${q.kategori.toLowerCase()}`}>{q.kategori} • {q.subtopik}</span>
               {flag && <span className="chip flag">Ragu-ragu</span>}
               <span className="chip">{ans == null ? 'Tidak dijawab' : benar ? 'Benar' : 'Salah'}</span>

@@ -352,8 +352,8 @@ export const PAKET_INFO = [
   { huruf: 'C', tingkat: 'Menengah Atas', ket: 'Penalaran multi-langkah, dilema butuh pertimbangan.' },
   { huruf: 'D', tingkat: 'Sulit', ket: 'Analitis, TKP beda jawaban tipis.' },
   { huruf: 'E', tingkat: 'Tersulit', ket: 'HOTS: kombinasi beberapa konsep, dilema ambigu antar nilai.' },
-  { huruf: 'F', tingkat: 'Campuran', ket: 'Paket latihan tambahan — campuran tingkat kesulitan, bank soal tahun 2024–2026.' },
-  { huruf: 'G', tingkat: 'Campuran', ket: 'Paket latihan tambahan — campuran tingkat kesulitan, bank soal tahun 2024–2026.' },
+  { huruf: 'F', tingkat: 'Campuran', ket: 'Paket latihan tambahan — campuran tingkat kesulitan.' },
+  { huruf: 'G', tingkat: 'Campuran', ket: 'Paket latihan tambahan — campuran tingkat kesulitan.' },
 ]
 
 export function buildPackage(pkgIdx, globalSeen) {
@@ -375,11 +375,9 @@ export function buildPackage(pkgIdx, globalSeen) {
       }
       if (!q && lastBase) { q = { ...lastBase, soal: `Konteks latihan Paket ${huruf} nomor ${counter + 1}: ` + lastBase.soal }; seen.add(q.soal) }
       if (!q) continue
-      // Tahun per soal (bukan global): 2024–2026, bergilir berdasarkan paket + urutan.
-      const tahun = 2024 + ((pkgIdx * 7 + counter) % 3)
       const pembahasan = q.pembahasan && q.pembahasan.length >= 40 ? q.pembahasan : (q.pembahasan || '') + ' Pelajari kembali materi terkait di halaman Rumus & Materi Cepat sebelum mengerjakan soal sejenis.'
       out.push({
-        id: `${huruf}-${counter + 1}`, paket: huruf, kategori, subtopik, tahun,
+        id: `${huruf}-${counter + 1}`, paket: huruf, kategori, subtopik,
         soal: q.soal, pilihan: q.pilihan, kunci: q.kunci, pembahasan,
         ...(q.rumus ? { rumus: q.rumus } : {}),
         ...(q.figure ? { figure: q.figure } : {}),
@@ -423,7 +421,6 @@ export function getDrill(subtopik) {
     if (!q) continue
     out.push({
       id: `DRILL-${subtopik}-${i + 1}`, paket: 'Drill', kategori, subtopik,
-      tahun: 2025 + (i % 2), // drill: 2025–2026
       soal: q.soal, pilihan: q.pilihan, kunci: q.kunci, pembahasan: q.pembahasan,
       ...(q.rumus ? { rumus: q.rumus } : {}),
       ...(q.figure ? { figure: q.figure } : {}),
@@ -434,4 +431,3 @@ export function getDrill(subtopik) {
 }
 export const DRILL_SUBTOPICS = ALL_SUBTOPICS
 export const TOTAL_SOAL = PACKAGES.reduce((a, p) => a + p.soal.length, 0) + ALL_SUBTOPICS.length * 10
-export const TAHUN_BANK = [2024, 2025, 2026]
