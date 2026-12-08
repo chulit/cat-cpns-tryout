@@ -8,13 +8,13 @@ Recon finding: the entire motion surface was one CSS transition (the hamburger m
 
 | # | Title | Severity | Status |
 |---|-------|----------|--------|
-| 001 | Add press feedback to all pressable elements | MEDIUM | TODO |
-| 002 | Fix hamburger easing to ease-in-out | LOW | TODO |
-| 003 | Respect prefers-reduced-motion on the hamburger morph | LOW | TODO |
-| 004 | Animate the start-confirmation modal entrance | LOW | TODO |
-| 005 | Add a crossfade to screen swaps | LOW | TODO |
-| 006 | Add a brief directional slide when changing questions | LOW | TODO |
-| 007 | Celebrate the result verdict | LOW | TODO |
+| 001 | Add press feedback to all pressable elements | MEDIUM | DONE |
+| 002 | Fix hamburger easing to ease-in-out | LOW | DONE |
+| 003 | Respect prefers-reduced-motion on the hamburger morph | LOW | DONE |
+| 004 | Animate the start-confirmation modal entrance | LOW | DONE |
+| 005 | Add a crossfade to screen swaps | LOW | DONE |
+| 006 | Add a brief directional slide when changing questions | LOW | DONE |
+| 007 | Celebrate the result verdict | LOW | DONE |
 
 ## Recommended execution order
 
