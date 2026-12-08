@@ -78,9 +78,14 @@ function JourneyMap({ done = false, lulus = null }) {
     </svg>
   )
 }
-/* Live trace above the exam: one polyline in three coloured segments with
-   45° elbows at the category boundaries; the marker rides it by progress. */
-const TRACE_POINTS = [[8, 32], [170, 32], [190, 12], [360, 12], [380, 32], [592, 32]]
+/* Live trace above the exam: ONE straight line, three coloured segments
+   (TWK 30 / TIU 35 / TKP 45) joined end to end on the same axis — no elbows,
+   no floating dots. Segments light up only as far as the marker has travelled. */
+const TRACE_POINTS = [[8, 28], [592, 28]]
+const TRACE_X0 = 8
+const TRACE_W = 584
+const TRACE_B1 = TRACE_X0 + (TRACE_W * 30) / 110
+const TRACE_B2 = TRACE_X0 + (TRACE_W * 65) / 110
 function pointAlongTrace(t) {
   let total = 0
   const segs = []
@@ -98,19 +103,31 @@ function ExamTrace({ exam }) {
   const progress = exam.questions.length ? exam.current / exam.questions.length : 0
   const [mx, my] = pointAlongTrace(progress)
   const cat = exam.questions[exam.current]?.kategori || 'TWK'
+  const litX = TRACE_X0 + progress * TRACE_W
+  const segs = [
+    { x1: TRACE_X0, x2: TRACE_B1, color: '#ff5a5a' },
+    { x1: TRACE_B1, x2: TRACE_B2, color: '#5b9bff' },
+    { x1: TRACE_B2, x2: TRACE_X0 + TRACE_W, color: '#ffb020' },
+  ]
   return (
     <div className="exam-trace" aria-label={`Jalur ${cat}: soal ${exam.current + 1} dari ${exam.questions.length}`}>
       <svg viewBox="0 0 600 44" role="img" aria-label="Jejak jalur ujian">
-        <polyline points="8,32 170,32 190,12 360,12 380,32 592,32" fill="none" stroke="#24406e" strokeWidth="6" strokeLinecap="round" />
-        <line x1="8" y1="32" x2="170" y2="32" stroke="#ff5a5a" strokeWidth="6" strokeLinecap="round" />
-        <line x1="190" y1="12" x2="360" y2="12" stroke="#5b9bff" strokeWidth="6" strokeLinecap="round" />
-        <line x1="380" y1="32" x2="592" y2="32" stroke="#ffb020" strokeWidth="6" strokeLinecap="round" />
-        <circle cx="180" cy="22" r="7" fill="#fff" stroke="#0b1d3a" strokeWidth="2" />
-        <circle cx="370" cy="22" r="7" fill="#fff" stroke="#0b1d3a" strokeWidth="2" />
+        <text x="592" y="10" textAnchor="end" fill="#34d17b" fontSize="11" fontWeight="800">TERMINUS: LULUS</text>
+        <line x1={TRACE_X0} y1="28" x2={TRACE_X0 + TRACE_W} y2="28" stroke="#24406e" strokeWidth="6" strokeLinecap="round" />
+        {segs.map((s) => {
+          const end = Math.min(s.x2, Math.max(s.x1, litX))
+          return end > s.x1 ? <line key={s.color} x1={s.x1} y1="28" x2={end} y2="28" stroke={s.color} strokeWidth="6" strokeLinecap="round" /> : null
+        })}
+        <circle cx={TRACE_B1} cy="28" r="7" fill="#fff" stroke="#0b1d3a" strokeWidth="2" />
+        <circle cx={TRACE_B2} cy="28" r="7" fill="#fff" stroke="#0b1d3a" strokeWidth="2" />
         <circle cx={mx} cy={my} r="9" fill="#fff" stroke="#0b1d3a" strokeWidth="3" />
         <circle cx={mx} cy={my} r="4" fill={LINES[cat].dark} />
       </svg>
-      <div className="trace-labels"><span>TWK • 30</span><span>TIU • 35</span><span>TKP • 45</span><span>TERMINUS: LULUS</span></div>
+      <div className="trace-labels">
+        <span style={{ left: '15%', color: '#ff5a5a' }}>TWK • 30</span>
+        <span style={{ left: '43%', color: '#5b9bff' }}>TIU • 35</span>
+        <span style={{ left: '79%', color: '#ffb020' }}>TKP • 45</span>
+      </div>
     </div>
   )
 }
@@ -283,13 +300,6 @@ export default function App() {
             {user ? (<><span className="mode-chip">Halo, {user.name}</span><button className="btn ghost small" onClick={() => { logout(); setUser(null); go('home') }}>Keluar</button></>) : (<><button className="btn ghost small" onClick={() => go('auth')}>Masuk</button><button className="btn small" onClick={() => go('auth')}>Buat Akun</button></>)}
             <button className={`hamb ${menuOpen ? 'open' : ''}`} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}><span /><span /><span /></button>
           </div>
-        </div>
-        <div className="linestrip" aria-hidden="true">
-          <svg viewBox="0 0 600 34" preserveAspectRatio="none">
-            <line x1="0" y1="9" x2="600" y2="9" stroke="#ff5a5a" strokeWidth="4" />
-            <line x1="0" y1="17" x2="600" y2="17" stroke="#5b9bff" strokeWidth="4" />
-            <line x1="0" y1="25" x2="600" y2="25" stroke="#ffb020" strokeWidth="4" />
-          </svg>
         </div>
         <div className={`mobile-menu ${menuOpen ? 'open' : ''}`}>
           <button onClick={() => go('home')}>Beranda</button>
