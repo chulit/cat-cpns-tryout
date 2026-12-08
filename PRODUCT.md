@@ -38,8 +38,8 @@ Terkonfirmasi untuk v1 (pilihan user: "Mirip penuh, ada login + riwayat"):
 - Simulasi SKD Penuh — 110 soal, timer 100 atau 110 menit.
 - Latihan per kategori — TWK (30 soal, 27 menit), TIU (35 soal, 32 menit), TKP (45 soal, 41 menit).
 - Pembahasan Soal — semua soal + penjelasan, dengan filter semua / hanya yang salah / hanya ragu-ragu / hanya yang tidak dijawab.
-- Hasil dibandingkan passing grade resmi per kategori; status LULUS/TIDAK LULUS.
-- Akun login wajib untuk mengerjakan tes. Hasil tersimpan ke akun; Riwayat Saya menampilkan hasil terakhir (tanggal, mode, skor TWK/TIU/TKP, total, status).
+- Hasil simulasi penuh dibandingkan passing grade resmi per kategori; status LULUS/TIDAK LULUS. Latihan per kategori menampilkan skor vs passing grade kategori itu saja; drill menampilkan skor dan jumlah benar tanpa vonis lulus.
+- Akun login wajib untuk mengerjakan tes. Hasil tersimpan ke akun; Riwayat Saya menampilkan hasil terakhir (tanggal, mode, skor TWK/TIU/TKP, total, status). Setiap hasil menyimpan jawaban sehingga pembahasannya bisa dibuka lagi dari riwayat untuk dipelajari ulang (hasil lama sebelum fitur ini hanya menampilkan skor).
 - Pembahasan, hasil terakhir, sesi tersimpan, dan paket pilihan disimpan per akun (kunci per akun), bukan satu kunci bersama.
 - Info Formasi CPNS 2026 (154.052 formasi, pendaftaran 27 Nov–15 Des 2026) sebagai referensi di beranda.
 

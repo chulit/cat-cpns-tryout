@@ -20,7 +20,7 @@ function scoreOf(q, ans) {
   if (q.kategori === 'TKP') return q.skor ? q.skor[ans] || 0 : 0
   return ans === q.kunci ? 5 : 0
 }
-function computeResult(questions, answers) {
+function computeResult(questions, answers, mode) {
   const per = { TWK: 0, TIU: 0, TKP: 0 }
   let benar = 0, dijawab = 0
   questions.forEach((q, i) => {
@@ -31,7 +31,10 @@ function computeResult(questions, answers) {
     if (q.kategori !== 'TKP' && a === q.kunci) benar++
   })
   const total = per.TWK + per.TIU + per.TKP
-  const lulus = per.TWK >= PG.TWK && per.TIU >= PG.TIU && per.TKP >= PG.TKP
+  // Vonis LULUS/TIDAK LULUS hanya bermakna untuk simulasi penuh 110 soal.
+  // Latihan kategori/drill tidak mungkin memenuhi ketiga passing grade
+  // (misal drill 10 soal TIU maks 50 < PG 80), jadi lulus = null: tanpa vonis.
+  const lulus = mode === 'full' ? (per.TWK >= PG.TWK && per.TIU >= PG.TIU && per.TKP >= PG.TKP) : null
   return { per, total, benar, dijawab, lulus }
 }
 
@@ -263,11 +266,12 @@ export default function App() {
   }
   function saveProgress(ex) { if (user) saveFor(user.email, 'progress', ex) }
   function submitExam(ex) {
-    const res = computeResult(ex.questions, ex.answers)
+    const res = computeResult(ex.questions, ex.answers, ex.mode)
     const rec = {
-      id: ex.id, tanggal: new Date().toISOString(), mode: ex.label, paket: ex.paket,
+      id: ex.id, tanggal: new Date().toISOString(), mode: ex.label, modeKey: ex.mode, paket: ex.paket,
       twk: res.per.TWK, tiu: res.per.TIU, tkp: res.per.TKP, total: res.total,
       dijawab: res.dijawab, jumlah: ex.questions.length, lulus: res.lulus,
+      answers: ex.answers, drill: ex.drill || null,
     }
     const hist = loadFor(user.email, 'history', [])
     saveFor(user.email, 'history', [rec, ...hist].slice(0, 20))
@@ -278,6 +282,15 @@ export default function App() {
     setReview({ questions: ex.questions, answers: ex.answers, flags: ex.flags, label: ex.label })
     setExam(null)
     go('result')
+  }
+  // Buka lagi pembahasan sebuah hasil lama dari riwayat. Soal tiap
+  // (mode, paket, subtopik) itu tetap (tidak diacak per ujian), jadi cukup
+  // simpan jawaban user; soalnya dibangun ulang dari bank soal.
+  function openHistoryReview(h) {
+    if (!h.answers) return
+    const qs = questionsFor(h.modeKey || 'full', h.paket, h.drill)
+    setReview({ questions: qs, answers: h.answers, flags: [], label: h.mode })
+    go('review')
   }
 
   // Timer tick saat ujian
@@ -350,7 +363,7 @@ export default function App() {
       {screen === 'exam' && exam && <ExamScreen exam={exam} setExam={setExam} saveProgress={saveProgress} submitExam={submitExam} now={now} />}
       {screen === 'result' && result && <ResultScreen result={result} go={go} setReview={setReview} review={review} />}
       {screen === 'review' && review && <ReviewScreen review={review} go={go} />}
-      {screen === 'history' && <HistoryScreen history={history} go={go} user={user} />}
+      {screen === 'history' && <HistoryScreen history={history} go={go} user={user} onReview={openHistoryReview} />}
       {screen === 'rumus' && <RumusScreen />}
       {screen === 'formasi' && <FormasiScreen go={go} />}
       </main>
@@ -408,7 +421,7 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
             <li><b>Buat akun / masuk</b> — soal hanya muncul setelah login.</li>
             <li><b>Pilih paket</b> A–G dan mode: SKD Penuh atau latihan per kategori / subtopik.</li>
             <li><b>Pilih dengan timer atau tanpa timer</b> — timer seperti ujian asli, tanpa timer untuk latihan santai. Klik jawaban, tandai ragu-ragu, pindah soal lewat palet nomor.</li>
-            <li><b>Selesai</b> — lihat skor TWK/TIU/TKP dibanding passing grade, lalu pelajari Pembahasan.</li>
+            <li><b>Selesai</b> — lihat skor TWK/TIU/TKP dibanding passing grade (simulasi penuh), lalu pelajari Pembahasan. Pembahasan tiap hasil tersimpan di Riwayat dan bisa dibuka lagi kapan saja.</li>
           </ol>
           <div className="notice"><b>LATIHAN / SIMULASI.</b> Soal dibuat original mengikuti kisi-kisi resmi — bukan soal CPNS asli dan bukan bocoran. Tidak berafiliasi dengan BKN, KemenPANRB, atau panitia seleksi mana pun.</div>
         </div>
@@ -457,9 +470,9 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
 
         {user && history.length > 0 && (
           <div className="card"><h2>Riwayat Saya — {history.length} hasil terakhir</h2>
-            <table className="table"><thead><tr><th>Tanggal</th><th>Mode</th><th>Total</th><th>Status</th></tr></thead>
+            <table className="table"><thead><tr><th>Tanggal</th><th>Mode</th><th>Total</th><th>Status</th><th>Pembahasan</th></tr></thead>
               <tbody>{history.slice(0, 5).map((h) => (
-                <tr key={h.id}><td>{new Date(h.tanggal).toLocaleDateString('id-ID')}</td><td>{h.mode}</td><td>{h.total}</td><td>{h.lulus ? 'LULUS' : 'TIDAK LULUS'}</td></tr>
+                <tr key={h.id}><td>{new Date(h.tanggal).toLocaleDateString('id-ID')}</td><td>{h.mode}</td><td>{h.total}</td><td>{h.lulus == null ? '—' : h.lulus ? 'LULUS' : 'TIDAK LULUS'}</td><td><button className="btn ghost small" disabled={!h.answers} onClick={() => openHistoryReview(h)}>Lihat</button></td></tr>
               ))}</tbody></table>
             <button className="btn ghost small" onClick={() => go('history')}>Lihat semua riwayat</button>
           </div>
@@ -476,7 +489,7 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
           <h3>Apakah soal di sini soal CPNS asli?</h3><p className="muted">Bukan. Semua soal dibuat original mengikuti kisi-kisi resmi. Ini latihan, bukan bocoran.</p>
           <h3>Apakah saya harus login?</h3><p className="muted">Ya, untuk mengerjakan tes, menyimpan hasil, dan melihat pembahasan. Akun tersimpan lokal di browser Anda.</p>
           <h3>Bagaimana kalau halaman tertutup saat ujian?</h3><p className="muted">Progress tersimpan otomatis. Masuk lagi dengan akun yang sama, lalu pilih “Lanjutkan Ujian” di beranda.</p>
-          <h3>Berapa passing grade-nya?</h3><p className="muted">TWK 65, TIU 80, TKP 166. Lulus hanya jika ketiga kategori mencapai passing grade masing-masing.</p>
+          <h3>Berapa passing grade-nya?</h3><p className="muted">TWK 65, TIU 80, TKP 166 — berlaku untuk simulasi SKD Penuh 110 soal. Lulus hanya jika ketiga kategori mencapai passing grade masing-masing. Latihan per kategori dan drill subtopik tidak dinilai lulus/tidak lulus.</p>
         </div>
       </div>
     </div>
@@ -591,6 +604,15 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
 
 function ResultScreen({ result, go, review }) {
   const r = result.rec
+  // modeKey: 'full' | 'TWK' | 'TIU' | 'TKP' | 'drill' (hasil lama tanpa
+  // modeKey ditebak dari label). Vonis LULUS/TIDAK LULUS hanya untuk 'full'.
+  const modeKey = r.modeKey || (r.mode.includes('SKD Penuh') ? 'full' : r.mode.includes('Subtopik') ? 'drill' : r.mode.includes('TWK') ? 'TWK' : r.mode.includes('TIU') ? 'TIU' : 'TKP')
+  const isFull = modeKey === 'full'
+  const catKey = ['TWK', 'TIU', 'TKP'].includes(modeKey) ? modeKey : null
+  const catMax = { TWK: 150, TIU: 175, TKP: 225 }
+  const drillMax = r.jumlah * 5
+  const drillPct = drillMax ? Math.round((r.total / drillMax) * 100) : 0
+  const drillCat = result.questions[0]?.kategori
   return (
     <div className="wrap" style={{ paddingTop: 20 }}>
       <div className="card" style={{ background: '#071426', color: '#fff', borderColor: '#071426' }}>
@@ -598,15 +620,37 @@ function ResultScreen({ result, go, review }) {
         <JourneyMap done lulus={r.lulus} />
       </div>
       <div className="card">
-        <h2 className="verdict-in">{r.lulus ? <span className="lulus">LULUS</span> : <span className="gagal">TIDAK LULUS</span>}</h2>
+        {isFull
+          ? <h2 className="verdict-in">{r.lulus ? <span className="lulus">LULUS</span> : <span className="gagal">TIDAK LULUS</span>}</h2>
+          : <h2 className="verdict-in">Hasil Latihan</h2>}
         <p className="muted">{r.mode} • Dijawab {r.dijawab} dari {r.jumlah} soal • {new Date(r.tanggal).toLocaleString('id-ID')}</p>
-        <table className="table"><thead><tr><th>Kategori</th><th>Skor</th><th>Passing grade</th><th>Status</th></tr></thead>
-          <tbody>
-            <tr className="score-row" style={{ animationDelay: '0ms' }}><td>TWK</td><td><b>{r.twk} / 150</b></td><td>65</td><td>{r.twk >= PG.TWK ? 'Lulus' : 'Belum lulus'}</td></tr>
-            <tr className="score-row" style={{ animationDelay: '40ms' }}><td>TIU</td><td><b>{r.tiu} / 175</b></td><td>80</td><td>{r.tiu >= PG.TIU ? 'Lulus' : 'Belum lulus'}</td></tr>
-            <tr className="score-row" style={{ animationDelay: '80ms' }}><td>TKP</td><td><b>{r.tkp} / 225</b></td><td>166</td><td>{r.tkp >= PG.TKP ? 'Lulus' : 'Belum lulus'}</td></tr>
-            <tr className="score-row" style={{ animationDelay: '120ms' }}><td><b>Total</b></td><td><b>{r.total} / 550</b></td><td>—</td><td>Benar TWK/TIU: {result.benar}</td></tr>
-          </tbody></table>
+        {isFull ? (
+          <table className="table"><thead><tr><th>Kategori</th><th>Skor</th><th>Passing grade</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr className="score-row" style={{ animationDelay: '0ms' }}><td>TWK</td><td><b>{r.twk} / 150</b></td><td>65</td><td>{r.twk >= PG.TWK ? 'Lulus' : 'Belum lulus'}</td></tr>
+              <tr className="score-row" style={{ animationDelay: '40ms' }}><td>TIU</td><td><b>{r.tiu} / 175</b></td><td>80</td><td>{r.tiu >= PG.TIU ? 'Lulus' : 'Belum lulus'}</td></tr>
+              <tr className="score-row" style={{ animationDelay: '80ms' }}><td>TKP</td><td><b>{r.tkp} / 225</b></td><td>166</td><td>{r.tkp >= PG.TKP ? 'Lulus' : 'Belum lulus'}</td></tr>
+              <tr className="score-row" style={{ animationDelay: '120ms' }}><td><b>Total</b></td><td><b>{r.total} / 550</b></td><td>—</td><td>Benar TWK/TIU: {result.benar}</td></tr>
+            </tbody></table>
+        ) : catKey ? (
+          <>
+            <table className="table"><thead><tr><th>Kategori</th><th>Skor</th><th>Passing grade</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr className="score-row"><td>{catKey}</td><td><b>{r[catKey.toLowerCase()]} / {catMax[catKey]}</b></td><td>{PG[catKey]}</td><td>{r[catKey.toLowerCase()] >= PG[catKey] ? 'Di atas passing grade' : 'Di bawah passing grade'}</td></tr>
+              </tbody></table>
+            <p className="muted" style={{ marginTop: 12 }}>Latihan kategori — tidak ada vonis lulus/tidak lulus. Passing grade SKD hanya berlaku untuk simulasi penuh 110 soal.</p>
+          </>
+        ) : (
+          <>
+            <table className="table"><thead><tr><th>Ukuran</th><th>Nilai</th></tr></thead>
+              <tbody>
+                <tr className="score-row"><td>Skor</td><td><b>{r.total} / {drillMax} ({drillPct}%)</b></td></tr>
+                {drillCat !== 'TKP' && <tr className="score-row"><td>Benar</td><td><b>{result.benar} dari {r.jumlah} soal</b></td></tr>}
+                <tr className="score-row"><td>Dijawab</td><td><b>{r.dijawab} dari {r.jumlah} soal</b></td></tr>
+              </tbody></table>
+            <p className="muted" style={{ marginTop: 12 }}>Latihan subtopik — tidak ada penilaian lulus/tidak lulus. Passing grade SKD hanya berlaku untuk simulasi penuh 110 soal.</p>
+          </>
+        )}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
           <button className="btn" onClick={() => go('review')}>Lihat Pembahasan</button>
           <button className="btn ghost" onClick={() => go('history')}>Riwayat Saya</button>
@@ -671,17 +715,20 @@ function ReviewScreen({ review, go }) {
   )
 }
 
-function HistoryScreen({ history, go, user }) {
+function HistoryScreen({ history, go, user, onReview }) {
   return (
     <div className="wrap" style={{ paddingTop: 20 }}>
       <div className="card">
         <h2>Riwayat Saya {user ? `— ${user.name}` : ''}</h2>
-        <p className="muted">20 hasil terakhir akun ini. Riwayat tersimpan per akun, tidak tercampur dengan akun lain di browser yang sama.</p>
+        <p className="muted">20 hasil terakhir akun ini. Riwayat tersimpan per akun, tidak tercampur dengan akun lain di browser yang sama. Ketuk Lihat untuk membuka lagi pembahasan hasil tersebut dan mempelajari ulang.</p>
         {history.length === 0 ? <p className="muted">Belum ada hasil. Kerjakan satu simulasi atau latihan dulu.</p> : (
-          <table className="table"><thead><tr><th>Tanggal</th><th>Mode</th><th>Paket</th><th>TWK</th><th>TIU</th><th>TKP</th><th>Total</th><th>Status</th></tr></thead>
-            <tbody>{history.map((h) => (
-              <tr key={h.id}><td>{new Date(h.tanggal).toLocaleString('id-ID')}</td><td>{h.mode}</td><td>{h.paket}</td><td>{h.twk}</td><td>{h.tiu}</td><td>{h.tkp}</td><td>{h.total}</td><td>{h.lulus ? 'LULUS' : 'TIDAK LULUS'}</td></tr>
-            ))}</tbody></table>
+          <>
+            <table className="table"><thead><tr><th>Tanggal</th><th>Mode</th><th>Paket</th><th>TWK</th><th>TIU</th><th>TKP</th><th>Total</th><th>Status</th><th>Pembahasan</th></tr></thead>
+              <tbody>{history.map((h) => (
+                <tr key={h.id}><td>{new Date(h.tanggal).toLocaleString('id-ID')}</td><td>{h.mode}</td><td>{h.paket}</td><td>{h.twk}</td><td>{h.tiu}</td><td>{h.tkp}</td><td>{h.total}</td><td>{h.lulus == null ? '—' : h.lulus ? 'LULUS' : 'TIDAK LULUS'}</td><td><button className="btn ghost small" disabled={!h.answers} onClick={() => onReview(h)}>Lihat</button></td></tr>
+              ))}</tbody></table>
+            <p className="muted" style={{ marginTop: 10 }}>Tombol Lihat aktif untuk hasil setelah update ini — pembahasan hasil lama tidak tersimpan, hanya skornya.</p>
+          </>
         )}
         <button className="btn ghost" onClick={() => go('home')} style={{ marginTop: 14 }}>Kembali ke Beranda</button>
       </div>
