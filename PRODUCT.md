@@ -18,7 +18,7 @@ Calon peserta CPNS yang sedang latihan SKD CAT. Dipakai untuk latihan mandiri se
 
 Simulasi CAT SKD mirip ujian CAT BKN: peserta mengerjakan soal di komputer dengan timer, navigasi antar soal, tandai ragu-ragu, lalu melihat hasil dibandingkan passing grade resmi dan pembahasan tiap soal. Tujuannya supaya peserta terbiasa dengan format, tekanan waktu, dan kisi-kisi SKD sebelum hari ujian.
 
-Sukses = peserta bisa menyelesaikan satu simulasi penuh 110 soal dalam 100 menit, melihat skor TWK/TIU/TKP + status LULUS/TIDAK LULUS, dan mempelajari pembahasan soal yang salah.
+Sukses = peserta bisa menyelesaikan satu simulasi penuh 110 soal dalam 100 menit (resmi) atau 110 menit (latihan), melihat skor TWK/TIU/TKP + status LULUS/TIDAK LULUS, dan mempelajari pembahasan soal yang salah.
 
 ## Positioning
 
@@ -26,7 +26,7 @@ Mirip https://github.com/nurhidayat1234/cat-cpns dari segi fitur dan format ujia
 
 ## Operating Context
 
-- Format SKD resmi yang ditiru: 110 soal (TWK 30 + TIU 35 + TKP 45), 100 menit.
+- Format SKD resmi yang ditiru: 110 soal (TWK 30 + TIU 35 + TKP 45), 100 menit. App juga menyediakan opsi timer 110 menit untuk latihan.
 - Kisi-kisi mengikuti KepmenPANRB 674/2026 (sebaran subtopik seperti di referensi).
 - Dipakai di browser desktop dan HP. Progress tersimpan otomatis di browser (localStorage) supaya simulasi bisa dilanjutkan kalau halaman tertutup. Waktu habis = otomatis selesai.
 
@@ -35,7 +35,7 @@ Mirip https://github.com/nurhidayat1234/cat-cpns dari segi fitur dan format ujia
 Terkonfirmasi untuk v1 (pilihan user: "Mirip penuh, ada login + riwayat"):
 
 - 5 paket soal (A–E), masing-masing 110 soal (TWK 30 + TIU 35 + TKP 45), tanpa soal yang sama di dua paket. Tingkat kesulitan bertingkat A Dasar → E Tersulit.
-- Simulasi SKD Penuh — 110 soal, 100 menit.
+- Simulasi SKD Penuh — 110 soal, timer 100 atau 110 menit.
 - Latihan per kategori — TWK (30 soal, 27 menit), TIU (35 soal, 32 menit), TKP (45 soal, 41 menit).
 - Pembahasan Soal — semua soal + penjelasan, dengan filter semua / hanya yang salah / hanya ragu-ragu / hanya yang tidak dijawab.
 - Hasil dibandingkan passing grade resmi per kategori; status LULUS/TIDAK LULUS.

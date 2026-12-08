@@ -369,7 +369,7 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
   return (
     <div>
       <section className="hero"><div className="wrap">
-        <h1>Latihan SKD seperti ujian asli. <span className="twk">TWK</span> <span className="tiu">TIU</span> <span className="tkp">TKP</span> — 110 soal, 100 menit, langsung tahu lulus atau tidak.</h1>
+        <h1>Latihan SKD seperti ujian asli. <span className="twk">TWK</span> <span className="tiu">TIU</span> <span className="tkp">TKP</span> — 110 soal, timer 100 atau 110 menit, langsung tahu lulus atau tidak.</h1>
         <p>Simulasi Computer Assisted Test (CAT) Seleksi Kompetensi Dasar: tiga jalur, satu tujuan. Pilih dengan timer seperti ujian asli, atau tanpa timer untuk latihan santai. Navigasi soal, tandai ragu-ragu, hasil dibanding passing grade, plus pembahasan tiap soal.</p>
         <div className="hero-cta">
           {user ? <button className="btn" onClick={() => startExam(mode, paket, drillSub)}>Mulai {MODES[mode].label}</button> : <button className="btn" onClick={() => go('auth')}>Buat Akun &amp; Mulai Latihan</button>}
@@ -390,7 +390,7 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
           <div><b>{TOTAL_SOAL}</b><span>soal di bank soal</span></div>
           <div><b>7</b><span>paket soal (A–G)</span></div>
           <div><b>110</b><span>soal per simulasi penuh</span></div>
-          <div><b>100 mnt</b><span>timer SKD penuh</span></div>
+          <div><b>100/110 mnt</b><span>timer SKD penuh (pilih)</span></div>
         </div>
 
         {resume && user && (

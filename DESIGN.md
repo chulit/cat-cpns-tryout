@@ -33,7 +33,7 @@ Shape: flat enamel. Cards radius 20px, buttons pill (999px), station dots are ci
 - **Journey map (`JourneyMap`, SVG):** three routes converge through one interchange circle into a shared trunk to the terminus. Stations are small circles; the terminus is a green pill (LULUS) or scarlet pill (TIDAK LULUS) on the result screen. Home legend names each line with its question count.
 - **Exam trace (`ExamTrace`, SVG):** one polyline in three coloured segments with 45° elbows at TWK→TIU and TIU→TKP boundaries; a white marker with a line-coloured core rides it by question progress. Labels underneath name each line and the terminus.
 - **Journey planner (home card):** package picker (A–G as stations, selected = midnight border + interchange dot), mode rows with a line dot per mode (full = green, TWK scarlet, TIU cobalt, TKP amber), subtopic drill select.
-- **Timetable board:** 4-cell board (980 soal / 7 paket / 110 soal / 100 mnt) replacing the old stats strip.
+- **Timetable board:** 4-cell board (980 soal / 7 paket / 110 soal / 100–110 mnt) replacing the old stats strip.
 - **Question palette:** station dots — circles, 38px. Answered = green fill, ragu-ragu = amber ring, current = cobalt outline.
 - **Option buttons:** full-width, white, midnight border on hover/selected, selected fill is the blue tint `#e8eef7`. Letter prefix in midnight 800.
 - **Result:** midnight journey card (map with all stations lit, terminus pill) above the score table (TWK/TIU/TKP vs passing grade, LULUS/TIDAK LULUS).
