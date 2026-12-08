@@ -55,8 +55,8 @@ function JourneyMap({ done = false, lulus = null }) {
   return (
     <svg viewBox="0 0 720 200" role="img" aria-label="Peta perjalanan SKD: tiga jalur TWK, TIU, dan TKP menuju LULUS">
       <text x="20" y="18" fill="#a9bcd6" fontSize="11" fontWeight="700" letterSpacing="2">PETA PERJALANAN SKD</text>
-      {lulus === true && <g><rect x="560" y="2" width="140" height="24" rx="12" fill="#34d17b" /><text x="630" y="18" textAnchor="middle" fill="#071426" fontSize="12" fontWeight="800">TERMINUS: LULUS</text></g>}
-      {lulus === false && <g><rect x="540" y="2" width="160" height="24" rx="12" fill="#ff5a5a" /><text x="620" y="18" textAnchor="middle" fill="#071426" fontSize="12" fontWeight="800">TERMINUS: TIDAK LULUS</text></g>}
+      {lulus === true && <g className="terminus-pop"><rect x="560" y="2" width="140" height="24" rx="12" fill="#34d17b" /><text x="630" y="18" textAnchor="middle" fill="#071426" fontSize="12" fontWeight="800">TERMINUS: LULUS</text></g>}
+      {lulus === false && <g className="terminus-pop"><rect x="540" y="2" width="160" height="24" rx="12" fill="#ff5a5a" /><text x="620" y="18" textAnchor="middle" fill="#071426" fontSize="12" fontWeight="800">TERMINUS: TIDAK LULUS</text></g>}
       {LINE_ORDER.map((k) => (
         <path key={k} d={routes[k].d} fill="none" stroke={LINES[k].dark} strokeWidth="6" strokeLinecap="round" />
       ))}
@@ -587,14 +587,14 @@ function ResultScreen({ result, go, review }) {
         <JourneyMap done lulus={r.lulus} />
       </div>
       <div className="card">
-        <h2>{r.lulus ? <span className="lulus">LULUS</span> : <span className="gagal">TIDAK LULUS</span>}</h2>
+        <h2 className="verdict-in">{r.lulus ? <span className="lulus">LULUS</span> : <span className="gagal">TIDAK LULUS</span>}</h2>
         <p className="muted">{r.mode} • Dijawab {r.dijawab} dari {r.jumlah} soal • {new Date(r.tanggal).toLocaleString('id-ID')}</p>
         <table className="table"><thead><tr><th>Kategori</th><th>Skor</th><th>Passing grade</th><th>Status</th></tr></thead>
           <tbody>
-            <tr><td>TWK</td><td><b>{r.twk} / 150</b></td><td>65</td><td>{r.twk >= PG.TWK ? 'Lulus' : 'Belum lulus'}</td></tr>
-            <tr><td>TIU</td><td><b>{r.tiu} / 175</b></td><td>80</td><td>{r.tiu >= PG.TIU ? 'Lulus' : 'Belum lulus'}</td></tr>
-            <tr><td>TKP</td><td><b>{r.tkp} / 225</b></td><td>166</td><td>{r.tkp >= PG.TKP ? 'Lulus' : 'Belum lulus'}</td></tr>
-            <tr><td><b>Total</b></td><td><b>{r.total} / 550</b></td><td>—</td><td>Benar TWK/TIU: {result.benar}</td></tr>
+            <tr className="score-row" style={{ animationDelay: '0ms' }}><td>TWK</td><td><b>{r.twk} / 150</b></td><td>65</td><td>{r.twk >= PG.TWK ? 'Lulus' : 'Belum lulus'}</td></tr>
+            <tr className="score-row" style={{ animationDelay: '40ms' }}><td>TIU</td><td><b>{r.tiu} / 175</b></td><td>80</td><td>{r.tiu >= PG.TIU ? 'Lulus' : 'Belum lulus'}</td></tr>
+            <tr className="score-row" style={{ animationDelay: '80ms' }}><td>TKP</td><td><b>{r.tkp} / 225</b></td><td>166</td><td>{r.tkp >= PG.TKP ? 'Lulus' : 'Belum lulus'}</td></tr>
+            <tr className="score-row" style={{ animationDelay: '120ms' }}><td><b>Total</b></td><td><b>{r.total} / 550</b></td><td>—</td><td>Benar TWK/TIU: {result.benar}</td></tr>
           </tbody></table>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
           <button className="btn" onClick={() => go('review')}>Lihat Pembahasan</button>
