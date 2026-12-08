@@ -67,14 +67,15 @@ function JourneyMap({ done = false, lulus = null }) {
       <circle cx="320" cy="100" r="5" fill="#0b1d3a" />
       {LINE_ORDER.map((k) => (
         <g key={`${k}-end`}>
-          <circle cx="690" cy={k === 'TWK' ? 88 : k === 'TIU' ? 100 : 112} r="9" fill={done ? '#34d17b' : '#10294f'} stroke="#fff" strokeWidth="2" />
+          <circle cx="690" cy={k === 'TWK' ? 88 : k === 'TIU' ? 100 : 112} r="9" fill="#34d17b" stroke="#fff" strokeWidth="2" />
         </g>
       ))}
       <text x="20" y="38" fill="#fff" fontSize="12" fontWeight="700">TWK • 30</text>
       <text x="20" y="88" fill="#fff" fontSize="12" fontWeight="700">TIU • 35</text>
       <text x="20" y="138" fill="#fff" fontSize="12" fontWeight="700">TKP • 45</text>
       <text x="330" y="82" fill="#a9bcd6" fontSize="11" fontWeight="700">STASIUN PAKET</text>
-      <text x="640" y="196" fill="#a9bcd6" fontSize="11" fontWeight="700">LULUS</text>
+      <circle cx="628" cy="192" r="5" fill="#34d17b" />
+      <text x="640" y="196" fill="#34d17b" fontSize="11" fontWeight="700">LULUS</text>
     </svg>
   )
 }
