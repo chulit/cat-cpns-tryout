@@ -160,6 +160,13 @@ a{color:var(--cobalt)}
 .opt:hover{border-color:var(--midnight)}
 .opt.sel{border-color:var(--midnight);background:var(--tint-blue)}
 .opt-letter{font-weight:800;margin-right:8px;color:var(--midnight)}
+@keyframes q-in-fwd { from { opacity: 0; transform: translateX(12px); } }
+@keyframes q-in-back { from { opacity: 0; transform: translateX(-12px); } }
+.q-slide-fwd { animation: q-in-fwd 150ms var(--ease-out); }
+.q-slide-back { animation: q-in-back 150ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .q-slide-fwd, .q-slide-back { animation: none; }
+}
 .palette{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .palette button{border:1px solid var(--line);background:#fff;border-radius:50%;width:38px;height:38px;padding:0;font-weight:700;font-variant-numeric:tabular-nums}
 .palette button.done{background:var(--green);border-color:var(--green);color:#fff}

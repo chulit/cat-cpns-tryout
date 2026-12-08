@@ -522,6 +522,11 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
     const flags = exam.flags.includes(exam.current) ? exam.flags.filter((x) => x !== exam.current) : [...exam.flags, exam.current]
     update({ flags })
   }
+  const [dir, setDir] = useState(0)
+  function goTo(i) {
+    setDir(i >= exam.current ? 1 : -1)
+    update({ current: i })
+  }
   const letters = ['A', 'B', 'C', 'D', 'E']
   return (
     <div className="wrap" style={{ paddingTop: 20 }}>
@@ -537,6 +542,7 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
               ? <span className={`timer ${remaining > 600 ? 'ok' : ''}`} style={{ marginLeft: 'auto' }}>Sisa waktu {fmtTime(remaining)}</span>
               : <span className="timer ok" style={{ marginLeft: 'auto' }}>Tanpa timer • {fmtTime(elapsed)}</span>}
           </div>
+          <div key={exam.current} className={dir >= 0 ? 'q-slide-fwd' : 'q-slide-back'}>
           <h2 style={{ fontSize: 18, lineHeight: 1.6, whiteSpace: 'pre-line' }}>{q.soal}</h2>
           {q.figure && <FigureSVG figure={q.figure} />}
           {q.pilihan.map((opt, i) => (
@@ -546,11 +552,12 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
               {q.kategori === 'TKP' && exam.answers[exam.current] === i && <span className="chip tkp" style={{ marginLeft: 8 }}>dipilih</span>}
             </button>
           ))}
+          </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
-            <button className="btn ghost" disabled={exam.current === 0} onClick={() => update({ current: exam.current - 1 })}>← Sebelumnya</button>
+            <button className="btn ghost" disabled={exam.current === 0} onClick={() => goTo(exam.current - 1)}>← Sebelumnya</button>
             <button className="btn ghost" onClick={toggleFlag}>{exam.flags.includes(exam.current) ? 'Hapus tanda ragu-ragu' : 'Tandai ragu-ragu'}</button>
             {exam.current < exam.questions.length - 1
-              ? <button className="btn" onClick={() => update({ current: exam.current + 1 })}>Berikutnya →</button>
+              ? <button className="btn" onClick={() => goTo(exam.current + 1)}>Berikutnya →</button>
               : <button className="btn" onClick={() => { if (window.confirm('Selesaikan ujian dan lihat hasil?')) submitExam(exam) }}>Selesaikan Ujian</button>}
           </div>
           <p className="muted" style={{ fontSize: 13 }}>{timed ? 'Progress tersimpan otomatis. Waktu habis = ujian otomatis selesai dan jawaban yang sudah diisi tetap dinilai.' : 'Tanpa batas waktu — progress tersimpan otomatis. Selesaikan kapan saja lewat tombol Selesaikan Ujian.'}</p>
@@ -560,7 +567,7 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
           <p className="legend"><i style={{ background: '#1e7a46' }} />Sudah dijawab<br /><i style={{ background: '#ffb020' }} />Ragu-ragu (pindah jalur)<br /><i style={{ background: '#fff', border: '2px solid #2e6be6' }} />Stasiun saat ini</p>
           <div className="palette">
             {exam.questions.map((_, i) => (
-              <button key={i} className={`${exam.answers[i] != null ? 'done' : ''} ${exam.flags.includes(i) ? 'flag' : ''} ${i === exam.current ? 'cur' : ''}`} onClick={() => update({ current: i })}>{i + 1}</button>
+              <button key={i} className={`${exam.answers[i] != null ? 'done' : ''} ${exam.flags.includes(i) ? 'flag' : ''} ${i === exam.current ? 'cur' : ''}`} onClick={() => goTo(i)}>{i + 1}</button>
             ))}
           </div>
           <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>Dijawab: {Object.keys(exam.answers).length} / {exam.questions.length} • Ragu-ragu: {exam.flags.length}</p>
