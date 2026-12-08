@@ -317,6 +317,7 @@ export default function App() {
         </div>
       </header>
 
+      <main className="screen" key={screen}>
       {screen === 'home' && (
         <>
         <HomeScreen user={user} paket={paket} pickPaket={pickPaket} mode={mode} setMode={setMode} drillSub={drillSub} setDrillSub={setDrillSub} pkgObj={pkgObj} resume={resume} resumeExam={resumeExam} startExam={askStart} go={go} history={history} />
@@ -341,6 +342,7 @@ export default function App() {
       {screen === 'history' && <HistoryScreen history={history} go={go} user={user} />}
       {screen === 'rumus' && <RumusScreen />}
       {screen === 'formasi' && <FormasiScreen go={go} />}
+      </main>
 
       <footer>
         <div className="wrap">

@@ -133,6 +133,13 @@ a{color:var(--cobalt)}
 }
 .modal .btn.block{width:100%;text-align:left}
 
+/* --- screen crossfade --- */
+.screen { animation: screen-in 200ms var(--ease-out); }
+@keyframes screen-in { from { opacity: 0; filter: blur(2px); } }
+@media (prefers-reduced-motion: reduce) {
+  .screen { animation: none; }
+}
+
 /* --- exam: riding the line --- */
 .exam-trace{background:var(--midnight);border-radius:16px;padding:14px 18px 10px;margin-bottom:16px;color:#fff}
 .exam-trace svg{width:100%;height:44px;display:block}
