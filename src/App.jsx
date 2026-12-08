@@ -427,7 +427,7 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
             {Object.entries(MODES).filter(([k]) => k !== 'drill').map(([k, m]) => (
               <div key={k} className={`mode-row ${mode === k ? 'sel' : ''}`}>
                 <span className="line-dot" style={{ background: k === 'TWK' ? LINES.TWK.color : k === 'TIU' ? LINES.TIU.color : k === 'TKP' ? LINES.TKP.color : '#1e7a46' }} aria-hidden="true" />
-                <div><b>{m.label}</b><span>{m.ket} • {m.menit} menit</span></div>
+                <div><b>{m.label}</b><span>{m.ket} • {k === 'full' ? '100/110' : m.menit} menit</span></div>
                 <button className="btn small" onClick={() => { setMode(k); startExam(k, paket, drillSub) }}>{user ? 'Mulai' : 'Masuk dulu'}</button>
               </div>
             ))}
