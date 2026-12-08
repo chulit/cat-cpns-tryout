@@ -55,8 +55,8 @@ function JourneyMap({ done = false, lulus = null }) {
   return (
     <svg viewBox="0 0 720 200" role="img" aria-label="Peta perjalanan SKD: tiga jalur TWK, TIU, dan TKP menuju LULUS">
       <text x="20" y="18" fill="#a9bcd6" fontSize="11" fontWeight="700" letterSpacing="2">PETA PERJALANAN SKD</text>
-      {lulus === true && <g><rect x="560" y="2" width="140" height="24" rx="12" fill="#34d17b" /><text x="630" y="18" textAnchor="middle" fill="#071426" fontSize="12" fontWeight="800">TERMINUS: LULUS</text></g>}
-      {lulus === false && <g><rect x="540" y="2" width="160" height="24" rx="12" fill="#ff5a5a" /><text x="620" y="18" textAnchor="middle" fill="#071426" fontSize="12" fontWeight="800">TERMINUS: TIDAK LULUS</text></g>}
+      {lulus === true && <g className="terminus-pop"><rect x="560" y="2" width="140" height="24" rx="12" fill="#34d17b" /><text x="630" y="18" textAnchor="middle" fill="#071426" fontSize="12" fontWeight="800">TERMINUS: LULUS</text></g>}
+      {lulus === false && <g className="terminus-pop"><rect x="540" y="2" width="160" height="24" rx="12" fill="#ff5a5a" /><text x="620" y="18" textAnchor="middle" fill="#071426" fontSize="12" fontWeight="800">TERMINUS: TIDAK LULUS</text></g>}
       {LINE_ORDER.map((k) => (
         <path key={k} d={routes[k].d} fill="none" stroke={LINES[k].dark} strokeWidth="6" strokeLinecap="round" />
       ))}
@@ -317,6 +317,7 @@ export default function App() {
         </div>
       </header>
 
+      <main className="screen" key={screen}>
       {screen === 'home' && (
         <>
         <HomeScreen user={user} paket={paket} pickPaket={pickPaket} mode={mode} setMode={setMode} drillSub={drillSub} setDrillSub={setDrillSub} pkgObj={pkgObj} resume={resume} resumeExam={resumeExam} startExam={askStart} go={go} history={history} />
@@ -341,6 +342,7 @@ export default function App() {
       {screen === 'history' && <HistoryScreen history={history} go={go} user={user} />}
       {screen === 'rumus' && <RumusScreen />}
       {screen === 'formasi' && <FormasiScreen go={go} />}
+      </main>
 
       <footer>
         <div className="wrap">
@@ -520,6 +522,11 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
     const flags = exam.flags.includes(exam.current) ? exam.flags.filter((x) => x !== exam.current) : [...exam.flags, exam.current]
     update({ flags })
   }
+  const [dir, setDir] = useState(0)
+  function goTo(i) {
+    setDir(i >= exam.current ? 1 : -1)
+    update({ current: i })
+  }
   const letters = ['A', 'B', 'C', 'D', 'E']
   return (
     <div className="wrap" style={{ paddingTop: 20 }}>
@@ -535,6 +542,7 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
               ? <span className={`timer ${remaining > 600 ? 'ok' : ''}`} style={{ marginLeft: 'auto' }}>Sisa waktu {fmtTime(remaining)}</span>
               : <span className="timer ok" style={{ marginLeft: 'auto' }}>Tanpa timer • {fmtTime(elapsed)}</span>}
           </div>
+          <div key={exam.current} className={dir >= 0 ? 'q-slide-fwd' : 'q-slide-back'}>
           <h2 style={{ fontSize: 18, lineHeight: 1.6, whiteSpace: 'pre-line' }}>{q.soal}</h2>
           {q.figure && <FigureSVG figure={q.figure} />}
           {q.pilihan.map((opt, i) => (
@@ -544,11 +552,12 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
               {q.kategori === 'TKP' && exam.answers[exam.current] === i && <span className="chip tkp" style={{ marginLeft: 8 }}>dipilih</span>}
             </button>
           ))}
+          </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
-            <button className="btn ghost" disabled={exam.current === 0} onClick={() => update({ current: exam.current - 1 })}>← Sebelumnya</button>
+            <button className="btn ghost" disabled={exam.current === 0} onClick={() => goTo(exam.current - 1)}>← Sebelumnya</button>
             <button className="btn ghost" onClick={toggleFlag}>{exam.flags.includes(exam.current) ? 'Hapus tanda ragu-ragu' : 'Tandai ragu-ragu'}</button>
             {exam.current < exam.questions.length - 1
-              ? <button className="btn" onClick={() => update({ current: exam.current + 1 })}>Berikutnya →</button>
+              ? <button className="btn" onClick={() => goTo(exam.current + 1)}>Berikutnya →</button>
               : <button className="btn" onClick={() => { if (window.confirm('Selesaikan ujian dan lihat hasil?')) submitExam(exam) }}>Selesaikan Ujian</button>}
           </div>
           <p className="muted" style={{ fontSize: 13 }}>{timed ? 'Progress tersimpan otomatis. Waktu habis = ujian otomatis selesai dan jawaban yang sudah diisi tetap dinilai.' : 'Tanpa batas waktu — progress tersimpan otomatis. Selesaikan kapan saja lewat tombol Selesaikan Ujian.'}</p>
@@ -558,7 +567,7 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
           <p className="legend"><i style={{ background: '#1e7a46' }} />Sudah dijawab<br /><i style={{ background: '#ffb020' }} />Ragu-ragu (pindah jalur)<br /><i style={{ background: '#fff', border: '2px solid #2e6be6' }} />Stasiun saat ini</p>
           <div className="palette">
             {exam.questions.map((_, i) => (
-              <button key={i} className={`${exam.answers[i] != null ? 'done' : ''} ${exam.flags.includes(i) ? 'flag' : ''} ${i === exam.current ? 'cur' : ''}`} onClick={() => update({ current: i })}>{i + 1}</button>
+              <button key={i} className={`${exam.answers[i] != null ? 'done' : ''} ${exam.flags.includes(i) ? 'flag' : ''} ${i === exam.current ? 'cur' : ''}`} onClick={() => goTo(i)}>{i + 1}</button>
             ))}
           </div>
           <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>Dijawab: {Object.keys(exam.answers).length} / {exam.questions.length} • Ragu-ragu: {exam.flags.length}</p>
@@ -578,14 +587,14 @@ function ResultScreen({ result, go, review }) {
         <JourneyMap done lulus={r.lulus} />
       </div>
       <div className="card">
-        <h2>{r.lulus ? <span className="lulus">LULUS</span> : <span className="gagal">TIDAK LULUS</span>}</h2>
+        <h2 className="verdict-in">{r.lulus ? <span className="lulus">LULUS</span> : <span className="gagal">TIDAK LULUS</span>}</h2>
         <p className="muted">{r.mode} • Dijawab {r.dijawab} dari {r.jumlah} soal • {new Date(r.tanggal).toLocaleString('id-ID')}</p>
         <table className="table"><thead><tr><th>Kategori</th><th>Skor</th><th>Passing grade</th><th>Status</th></tr></thead>
           <tbody>
-            <tr><td>TWK</td><td><b>{r.twk} / 150</b></td><td>65</td><td>{r.twk >= PG.TWK ? 'Lulus' : 'Belum lulus'}</td></tr>
-            <tr><td>TIU</td><td><b>{r.tiu} / 175</b></td><td>80</td><td>{r.tiu >= PG.TIU ? 'Lulus' : 'Belum lulus'}</td></tr>
-            <tr><td>TKP</td><td><b>{r.tkp} / 225</b></td><td>166</td><td>{r.tkp >= PG.TKP ? 'Lulus' : 'Belum lulus'}</td></tr>
-            <tr><td><b>Total</b></td><td><b>{r.total} / 550</b></td><td>—</td><td>Benar TWK/TIU: {result.benar}</td></tr>
+            <tr className="score-row" style={{ animationDelay: '0ms' }}><td>TWK</td><td><b>{r.twk} / 150</b></td><td>65</td><td>{r.twk >= PG.TWK ? 'Lulus' : 'Belum lulus'}</td></tr>
+            <tr className="score-row" style={{ animationDelay: '40ms' }}><td>TIU</td><td><b>{r.tiu} / 175</b></td><td>80</td><td>{r.tiu >= PG.TIU ? 'Lulus' : 'Belum lulus'}</td></tr>
+            <tr className="score-row" style={{ animationDelay: '80ms' }}><td>TKP</td><td><b>{r.tkp} / 225</b></td><td>166</td><td>{r.tkp >= PG.TKP ? 'Lulus' : 'Belum lulus'}</td></tr>
+            <tr className="score-row" style={{ animationDelay: '120ms' }}><td><b>Total</b></td><td><b>{r.total} / 550</b></td><td>—</td><td>Benar TWK/TIU: {result.benar}</td></tr>
           </tbody></table>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
           <button className="btn" onClick={() => go('review')}>Lihat Pembahasan</button>
