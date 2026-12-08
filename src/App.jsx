@@ -304,7 +304,12 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [now])
 
-  const history = user ? loadFor(user.email, 'history', []) : []
+  // Hasil lama: vonis TIDAK LULUS untuk latihan/drill itu palsu (dulu semua
+  // mode dinilai lawan passing grade penuh). Untuk mode non-penuh tampilkan '—'.
+  const history = user ? loadFor(user.email, 'history', []).map((h) => {
+    const isFull = h.modeKey ? h.modeKey === 'full' : h.mode.includes('SKD Penuh')
+    return isFull ? h : { ...h, lulus: null }
+  }) : []
   const pkgObj = PACKAGES.find((x) => x.huruf === paket) || PACKAGES[0]
 
   return (
@@ -470,10 +475,10 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
 
         {user && history.length > 0 && (
           <div className="card"><h2>Riwayat Saya — {history.length} hasil terakhir</h2>
-            <table className="table"><thead><tr><th>Tanggal</th><th>Mode</th><th>Total</th><th>Status</th><th>Pembahasan</th></tr></thead>
+            <div className="table-scroll"><table className="table"><thead><tr><th>Tanggal</th><th>Mode</th><th>Total</th><th>Status</th><th>Pembahasan</th></tr></thead>
               <tbody>{history.slice(0, 5).map((h) => (
                 <tr key={h.id}><td>{new Date(h.tanggal).toLocaleDateString('id-ID')}</td><td>{h.mode}</td><td>{h.total}</td><td>{h.lulus == null ? '—' : h.lulus ? 'LULUS' : 'TIDAK LULUS'}</td><td><button className="btn ghost small" disabled={!h.answers} onClick={() => openHistoryReview(h)}>Lihat</button></td></tr>
-              ))}</tbody></table>
+              ))}</tbody></table></div>
             <button className="btn ghost small" onClick={() => go('history')}>Lihat semua riwayat</button>
           </div>
         )}
@@ -723,10 +728,30 @@ function HistoryScreen({ history, go, user, onReview }) {
         <p className="muted">20 hasil terakhir akun ini. Riwayat tersimpan per akun, tidak tercampur dengan akun lain di browser yang sama. Ketuk Lihat untuk membuka lagi pembahasan hasil tersebut dan mempelajari ulang.</p>
         {history.length === 0 ? <p className="muted">Belum ada hasil. Kerjakan satu simulasi atau latihan dulu.</p> : (
           <>
-            <table className="table"><thead><tr><th>Tanggal</th><th>Mode</th><th>Paket</th><th>TWK</th><th>TIU</th><th>TKP</th><th>Total</th><th>Status</th><th>Pembahasan</th></tr></thead>
-              <tbody>{history.map((h) => (
-                <tr key={h.id}><td>{new Date(h.tanggal).toLocaleString('id-ID')}</td><td>{h.mode}</td><td>{h.paket}</td><td>{h.twk}</td><td>{h.tiu}</td><td>{h.tkp}</td><td>{h.total}</td><td>{h.lulus == null ? '—' : h.lulus ? 'LULUS' : 'TIDAK LULUS'}</td><td><button className="btn ghost small" disabled={!h.answers} onClick={() => onReview(h)}>Lihat</button></td></tr>
-              ))}</tbody></table>
+            <div className="hist-table-wrap">
+              <table className="table"><thead><tr><th>Tanggal</th><th>Mode</th><th>Paket</th><th>TWK</th><th>TIU</th><th>TKP</th><th>Total</th><th>Status</th><th>Pembahasan</th></tr></thead>
+                <tbody>{history.map((h) => (
+                  <tr key={h.id}><td>{new Date(h.tanggal).toLocaleString('id-ID')}</td><td>{h.mode}</td><td>{h.paket}</td><td>{h.twk}</td><td>{h.tiu}</td><td>{h.tkp}</td><td>{h.total}</td><td>{h.lulus == null ? '—' : h.lulus ? 'LULUS' : 'TIDAK LULUS'}</td><td><button className="btn ghost small" disabled={!h.answers} onClick={() => onReview(h)}>Lihat</button></td></tr>
+                ))}</tbody></table>
+            </div>
+            <div className="hist-cards">{history.map((h) => (
+              <div className="hist-card" key={h.id}>
+                <div className="hist-card-top">
+                  <div className="hist-card-mode">{h.mode}</div>
+                  <div className="hist-card-date">{new Date(h.tanggal).toLocaleDateString('id-ID')}</div>
+                </div>
+                <div className="hist-card-scores">
+                  <span className="chip twk">TWK {h.twk}</span>
+                  <span className="chip tiu">TIU {h.tiu}</span>
+                  <span className="chip tkp">TKP {h.tkp}</span>
+                  <span className="chip">Total {h.total}</span>
+                </div>
+                <div className="hist-card-foot">
+                  <span className={h.lulus == null ? 'status na' : h.lulus ? 'status ok' : 'status no'}>{h.lulus == null ? '—' : h.lulus ? 'LULUS' : 'TIDAK LULUS'}</span>
+                  <button className="btn ghost small" disabled={!h.answers} onClick={() => onReview(h)}>Lihat Pembahasan</button>
+                </div>
+              </div>
+            ))}</div>
             <p className="muted" style={{ marginTop: 10 }}>Tombol Lihat aktif untuk hasil setelah update ini — pembahasan hasil lama tidak tersimpan, hanya skornya.</p>
           </>
         )}
