@@ -54,6 +54,9 @@ a{color:var(--cobalt)}
 .hamb.open span:nth-child(1){transform:translateY(5px) rotate(45deg)}
 .hamb.open span:nth-child(2){opacity:0}
 .hamb.open span:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+@media (prefers-reduced-motion: reduce) {
+  .hamb span { transition: none; }
+}
 .mobile-menu{display:none;border-top:1px solid var(--line-d);background:var(--midnight);padding:8px 16px}
 .mobile-menu.open{display:block}
 .mobile-menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 4px;font-weight:600;color:#fff;border-bottom:1px solid var(--line-d)}
