@@ -167,8 +167,8 @@ a{color:var(--cobalt)}
 @media (prefers-reduced-motion: reduce) {
   .q-slide-fwd, .q-slide-back { animation: none; }
 }
-.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.palette button{border:1px solid var(--line);background:#fff;border-radius:50%;width:38px;height:38px;padding:0;font-weight:700;font-variant-numeric:tabular-nums}
+.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.palette button{border:1px solid var(--line);background:#fff;border-radius:50%;width:100%;height:auto;aspect-ratio:1;padding:0;font-weight:700;font-variant-numeric:tabular-nums}
 .palette button.done{background:var(--green);border-color:var(--green);color:#fff}
 .palette button.flag{box-shadow:0 0 0 3px var(--amber-b)}
 .palette button.cur{outline:3px solid var(--cobalt);outline-offset:1px}
@@ -208,6 +208,16 @@ footer b{color:#fff;font-size:20px}
 .fig-label{font-weight:800;width:18px;text-align:center}
 .fig-arrow{font-weight:800;color:var(--muted)}
 .opt-fig{display:inline-block;vertical-align:middle}
+.exam-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:640px){
+  .exam-trace{padding:12px 14px 8px}
+  .trace-terminus{display:none}
+  .qmeta{gap:6px}
+  .qmeta .timer{flex-basis:100%;margin-left:0;border-top:1px solid var(--line);padding-top:10px;font-size:16px}
+  .exam-card{padding:16px}
+  .exam-actions .btn{flex:1 1 40%}
+  .exam-actions .btn.primary{flex-basis:100%}
+}
 @media(max-width:900px){
   .nav{display:none}.hamb{display:block}
   .exam{grid-template-columns:1fr}.side{position:static}
@@ -218,7 +228,6 @@ footer b{color:#fff;font-size:20px}
   .timetable div:nth-child(-n+2){border-top:0}
   .hero h1{font-size:26px}
   .mode-chip{display:none}
-  .palette button{width:34px;height:34px}
 }
 @media(max-width:480px){
   .logo{font-size:16px}

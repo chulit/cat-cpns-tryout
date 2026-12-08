@@ -112,7 +112,7 @@ function ExamTrace({ exam }) {
   return (
     <div className="exam-trace" aria-label={`Jalur ${cat}: soal ${exam.current + 1} dari ${exam.questions.length}`}>
       <svg viewBox="0 0 600 44" role="img" aria-label="Jejak jalur ujian">
-        <text x="592" y="10" textAnchor="end" fill="#34d17b" fontSize="11" fontWeight="800">TERMINUS: LULUS</text>
+        <text className="trace-terminus" x="592" y="10" textAnchor="end" fill="#34d17b" fontSize="11" fontWeight="800">TERMINUS: LULUS</text>
         <line x1={TRACE_X0} y1="28" x2={TRACE_X0 + TRACE_W} y2="28" stroke="#24406e" strokeWidth="6" strokeLinecap="round" />
         {segs.map((s) => {
           const end = Math.min(s.x2, Math.max(s.x1, litX))
@@ -563,12 +563,12 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
             </button>
           ))}
           </div>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
+          <div className="exam-actions">
             <button className="btn ghost" disabled={exam.current === 0} onClick={() => goTo(exam.current - 1)}>← Sebelumnya</button>
             <button className="btn ghost" onClick={toggleFlag}>{exam.flags.includes(exam.current) ? 'Hapus tanda ragu-ragu' : 'Tandai ragu-ragu'}</button>
             {exam.current < exam.questions.length - 1
-              ? <button className="btn" onClick={() => goTo(exam.current + 1)}>Berikutnya →</button>
-              : <button className="btn" onClick={() => { if (window.confirm('Selesaikan ujian dan lihat hasil?')) submitExam(exam) }}>Selesaikan Ujian</button>}
+              ? <button className="btn primary" onClick={() => goTo(exam.current + 1)}>Berikutnya →</button>
+              : <button className="btn primary" onClick={() => { if (window.confirm('Selesaikan ujian dan lihat hasil?')) submitExam(exam) }}>Selesaikan Ujian</button>}
           </div>
           <p className="muted" style={{ fontSize: 13 }}>{timed ? 'Progress tersimpan otomatis. Waktu habis = ujian otomatis selesai dan jawaban yang sudah diisi tetap dinilai.' : 'Tanpa batas waktu — progress tersimpan otomatis. Selesaikan kapan saja lewat tombol Selesaikan Ujian.'}</p>
         </div>
