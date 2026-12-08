@@ -206,6 +206,7 @@ export default function App() {
   const [drillSub, setDrillSub] = useState(DRILL_SUBTOPICS[0])
   const [menuOpen, setMenuOpen] = useState(false)
   const [exam, setExam] = useState(null)
+  const [confirmStart, setConfirmStart] = useState(null)
   const [result, setResult] = useState(null)
   const [review, setReview] = useState(null)
   const [now, setNow] = useState(Date.now())
@@ -231,19 +232,25 @@ export default function App() {
     if (m === 'drill') return getDrill(drill)
     return pkg.soal.filter((q) => q.kategori === m)
   }
-  function startExam(m, p, drill) {
+  function askStart(m, p, drill) {
+    if (needLogin()) return
+    setConfirmStart({ m, p, drill: drill || null })
+  }
+  function startExam(m, p, drill, timed = true) {
     if (needLogin()) return
     const qs = questionsFor(m, p, drill)
     const minutes = MODES[m].menit
+    const baseLabel = m === 'drill' ? `${MODES[m].label} • ${drill}` : `${MODES[m].label} • Paket ${p}`
     const ex = {
       id: `${m}-${p}-${Date.now()}`, mode: m, paket: p, drill: drill || null,
-      label: m === 'drill' ? `${MODES[m].label} • ${drill}` : `${MODES[m].label} • Paket ${p}`,
+      label: timed ? baseLabel : `${baseLabel} • Tanpa timer`,
       questions: qs, answers: {}, flags: [], current: 0,
-      endsAt: Date.now() + minutes * 60 * 1000, totalMenit: minutes,
+      timed, startedAt: Date.now(),
+      endsAt: timed ? Date.now() + minutes * 60 * 1000 : null, totalMenit: timed ? minutes : null,
     }
     setExam(ex)
     saveFor(user.email, 'progress', ex)
-    setResult(null); setReview(null)
+    setResult(null); setReview(null); setConfirmStart(null)
     go('exam')
   }
   function resumeExam() {
@@ -276,7 +283,7 @@ export default function App() {
     return () => clearInterval(t)
   }, [screen, exam])
   useEffect(() => {
-    if (screen === 'exam' && exam && now >= exam.endsAt) submitExam(exam)
+    if (screen === 'exam' && exam && exam.timed !== false && now >= exam.endsAt) submitExam(exam)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [now])
 
@@ -311,7 +318,21 @@ export default function App() {
       </header>
 
       {screen === 'home' && (
-        <HomeScreen user={user} paket={paket} pickPaket={pickPaket} mode={mode} setMode={setMode} drillSub={drillSub} setDrillSub={setDrillSub} pkgObj={pkgObj} resume={resume} resumeExam={resumeExam} startExam={startExam} go={go} history={history} />
+        <>
+        <HomeScreen user={user} paket={paket} pickPaket={pickPaket} mode={mode} setMode={setMode} drillSub={drillSub} setDrillSub={setDrillSub} pkgObj={pkgObj} resume={resume} resumeExam={resumeExam} startExam={askStart} go={go} history={history} />
+        {confirmStart && (
+          <div className="modal-backdrop" onClick={() => setConfirmStart(null)}>
+            <div className="card modal" role="dialog" aria-modal="true" aria-label="Konfirmasi mulai ujian" onClick={(e) => e.stopPropagation()}>
+              <h2 style={{ marginTop: 0 }}>Mulai {MODES[confirmStart.m].label}?</h2>
+              <p className="muted">{confirmStart.m === 'drill' ? `Latihan subtopik: ${confirmStart.drill}` : `Paket ${confirmStart.p} • ${questionsFor(confirmStart.m, confirmStart.p, confirmStart.drill).length} soal`} • {MODES[confirmStart.m].menit} menit kalau pakai timer.</p>
+              <p className="muted">Pilih dulu cara mengerjakannya:</p>
+              <button className="btn block" style={{ marginBottom: 10 }} onClick={() => startExam(confirmStart.m, confirmStart.p, confirmStart.drill, true)}>Dengan timer — {MODES[confirmStart.m].menit} menit, seperti ujian asli</button>
+              <button className="btn ghost block" style={{ marginBottom: 10 }} onClick={() => startExam(confirmStart.m, confirmStart.p, confirmStart.drill, false)}>Tanpa timer — latihan santai, tanpa batas waktu</button>
+              <button className="btn ghost block" onClick={() => setConfirmStart(null)}>Batal</button>
+            </div>
+          </div>
+        )}
+        </>
       )}
       {screen === 'auth' && <AuthScreen setUser={setUser} go={go} />}
       {screen === 'exam' && exam && <ExamScreen exam={exam} setExam={setExam} saveProgress={saveProgress} submitExam={submitExam} now={now} />}
@@ -337,7 +358,7 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
     <div>
       <section className="hero"><div className="wrap">
         <h1>Latihan SKD seperti ujian asli. <span className="twk">TWK</span> <span className="tiu">TIU</span> <span className="tkp">TKP</span> — 110 soal, 100 menit, langsung tahu lulus atau tidak.</h1>
-        <p>Simulasi Computer Assisted Test (CAT) Seleksi Kompetensi Dasar: tiga jalur, satu tujuan. Timer, navigasi soal, tandai ragu-ragu, hasil dibanding passing grade, plus pembahasan tiap soal.</p>
+        <p>Simulasi Computer Assisted Test (CAT) Seleksi Kompetensi Dasar: tiga jalur, satu tujuan. Pilih dengan timer seperti ujian asli, atau tanpa timer untuk latihan santai. Navigasi soal, tandai ragu-ragu, hasil dibanding passing grade, plus pembahasan tiap soal.</p>
         <div className="hero-cta">
           {user ? <button className="btn" onClick={() => startExam(mode, paket, drillSub)}>Mulai {MODES[mode].label}</button> : <button className="btn" onClick={() => go('auth')}>Buat Akun &amp; Mulai Latihan</button>}
           <button className="btn ghost" onClick={() => go('rumus')}>Lihat Rumus &amp; Materi</button>
@@ -363,7 +384,7 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
         {resume && user && (
           <div className="card resume-card">
             <h2>Lanjutkan simulasi Anda</h2>
-            <p className="muted">{resume.label} — progress tersimpan otomatis. Sisa waktu berjalan dari timer saat Anda berhenti.</p>
+            <p className="muted">{resume.label} — progress tersimpan otomatis. {resume.timed === false ? 'Tanpa timer — lanjutkan kapan saja.' : 'Sisa waktu berjalan dari timer saat Anda berhenti.'}</p>
             <button className="btn" onClick={resumeExam}>Lanjutkan Ujian</button>
           </div>
         )}
@@ -373,7 +394,7 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
           <ol className="muted" style={{ lineHeight: 1.9 }}>
             <li><b>Buat akun / masuk</b> — soal hanya muncul setelah login.</li>
             <li><b>Pilih paket</b> A–G dan mode: SKD Penuh atau latihan per kategori / subtopik.</li>
-            <li><b>Kerjakan dengan timer</b> — klik jawaban, tandai ragu-ragu, pindah soal lewat palet nomor.</li>
+            <li><b>Pilih dengan timer atau tanpa timer</b> — timer seperti ujian asli, tanpa timer untuk latihan santai. Klik jawaban, tandai ragu-ragu, pindah soal lewat palet nomor.</li>
             <li><b>Selesai</b> — lihat skor TWK/TIU/TKP dibanding passing grade, lalu pelajari Pembahasan.</li>
           </ol>
           <div className="notice"><b>LATIHAN / SIMULASI.</b> Soal dibuat original mengikuti kisi-kisi resmi — bukan soal CPNS asli dan bukan bocoran. Tidak berafiliasi dengan BKN, KemenPANRB, atau panitia seleksi mana pun.</div>
@@ -485,7 +506,9 @@ function AuthScreen({ setUser, go }) {
 
 function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
   const q = exam.questions[exam.current]
-  const remaining = Math.max(0, Math.floor((exam.endsAt - now) / 1000))
+  const timed = exam.timed !== false
+  const remaining = timed ? Math.max(0, Math.floor((exam.endsAt - now) / 1000)) : 0
+  const elapsed = timed ? 0 : Math.max(0, Math.floor((now - (exam.startedAt || now)) / 1000))
   function update(patch) {
     const next = { ...exam, ...patch }
     setExam(next); saveProgress(next)
@@ -508,7 +531,9 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
             <span className="chip year">Bank Soal {q.tahun}</span>
             <span className={`chip ${q.kategori.toLowerCase()}`}>{q.kategori} • {q.subtopik}</span>
             <span className="chip">Soal {exam.current + 1} dari {exam.questions.length}</span>
-            <span className={`timer ${remaining > 600 ? 'ok' : ''}`} style={{ marginLeft: 'auto' }}>Sisa waktu {fmtTime(remaining)}</span>
+            {timed
+              ? <span className={`timer ${remaining > 600 ? 'ok' : ''}`} style={{ marginLeft: 'auto' }}>Sisa waktu {fmtTime(remaining)}</span>
+              : <span className="timer ok" style={{ marginLeft: 'auto' }}>Tanpa timer • {fmtTime(elapsed)}</span>}
           </div>
           <h2 style={{ fontSize: 18, lineHeight: 1.6, whiteSpace: 'pre-line' }}>{q.soal}</h2>
           {q.figure && <FigureSVG figure={q.figure} />}
@@ -526,7 +551,7 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
               ? <button className="btn" onClick={() => update({ current: exam.current + 1 })}>Berikutnya →</button>
               : <button className="btn" onClick={() => { if (window.confirm('Selesaikan ujian dan lihat hasil?')) submitExam(exam) }}>Selesaikan Ujian</button>}
           </div>
-          <p className="muted" style={{ fontSize: 13 }}>Progress tersimpan otomatis. Waktu habis = ujian otomatis selesai dan jawaban yang sudah diisi tetap dinilai.</p>
+          <p className="muted" style={{ fontSize: 13 }}>{timed ? 'Progress tersimpan otomatis. Waktu habis = ujian otomatis selesai dan jawaban yang sudah diisi tetap dinilai.' : 'Tanpa batas waktu — progress tersimpan otomatis. Selesaikan kapan saja lewat tombol Selesaikan Ujian.'}</p>
         </div>
         <aside className="side">
           <h3 style={{ marginTop: 0 }}>Palet Soal</h3>
