@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-React JS (Vite) — pilihan user, 2026-12-08. Deploy: GitHub Pages, repo chulit/cat-cpns-tryout, Vite base '/cat-cpns-tryout/' — disiapkan 2026-12-08, belum di-push/deploy (user bilang nanti).
+React JS (Vite) — pilihan user, 2026-12-08. Deploy: GitHub Pages LIVE, repo chulit/cat-cpns-tryout, Vite base '/cat-cpns-tryout/' (commit 80da828, Pages source GitHub Actions). Visual world: midnight transit map (Peta Transit, dipilih user 2026-12-08), menggantikan dunia slate + oranye dari repo referensi.
 
 ## Users
 

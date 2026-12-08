@@ -35,6 +35,86 @@ function computeResult(questions, answers) {
   return { per, total, benar, dijawab, lulus }
 }
 
+/* --- Peta Transit: the signature move ---
+   Three lines, one destination. TWK scarlet, TIU cobalt, TKP amber, green
+   for the pass terminus. Lines bend only at 45° and 90°. */
+const LINES = {
+  TWK: { color: '#e03131', dark: '#ff5a5a', soal: 30 },
+  TIU: { color: '#2e6be6', dark: '#5b9bff', soal: 35 },
+  TKP: { color: '#e69a00', dark: '#ffb020', soal: 45 },
+}
+const LINE_ORDER = ['TWK', 'TIU', 'TKP']
+/* Network map: three lines converge through one interchange into a shared
+   trunk to the terminus. Stations are packages/sections; the terminus is LULUS. */
+function JourneyMap({ done = false, lulus = null }) {
+  const routes = {
+    TWK: { d: 'M20,50 H280 L320,88 H690', stations: [[70, 50], [150, 50], [230, 50], [410, 88], [500, 88], [590, 88]] },
+    TIU: { d: 'M20,100 H690', stations: [[70, 100], [150, 100], [230, 100], [410, 100], [500, 100], [590, 100]] },
+    TKP: { d: 'M20,150 H280 L320,112 H690', stations: [[70, 150], [150, 150], [230, 150], [410, 112], [500, 112], [590, 112]] },
+  }
+  return (
+    <svg viewBox="0 0 720 200" role="img" aria-label="Peta perjalanan SKD: tiga jalur TWK, TIU, dan TKP menuju LULUS">
+      <text x="20" y="18" fill="#a9bcd6" fontSize="11" fontWeight="700" letterSpacing="2">PETA PERJALANAN SKD</text>
+      {lulus === true && <g><rect x="560" y="2" width="140" height="24" rx="12" fill="#34d17b" /><text x="630" y="18" textAnchor="middle" fill="#071426" fontSize="12" fontWeight="800">TERMINUS: LULUS</text></g>}
+      {lulus === false && <g><rect x="540" y="2" width="160" height="24" rx="12" fill="#ff5a5a" /><text x="620" y="18" textAnchor="middle" fill="#071426" fontSize="12" fontWeight="800">TERMINUS: TIDAK LULUS</text></g>}
+      {LINE_ORDER.map((k) => (
+        <path key={k} d={routes[k].d} fill="none" stroke={LINES[k].dark} strokeWidth="6" strokeLinecap="round" />
+      ))}
+      {LINE_ORDER.map((k) => routes[k].stations.map(([x, y], i) => (
+        <circle key={`${k}${i}`} cx={x} cy={y} r="6" fill={done ? LINES[k].dark : '#10294f'} stroke="#fff" strokeWidth="2" />
+      )))}
+      <circle cx="320" cy="100" r="13" fill="#fff" stroke="#0b1d3a" strokeWidth="3" />
+      <circle cx="320" cy="100" r="5" fill="#0b1d3a" />
+      {LINE_ORDER.map((k) => (
+        <g key={`${k}-end`}>
+          <circle cx="690" cy={k === 'TWK' ? 88 : k === 'TIU' ? 100 : 112} r="9" fill={done ? '#34d17b' : '#10294f'} stroke="#fff" strokeWidth="2" />
+        </g>
+      ))}
+      <text x="20" y="48" fill="#fff" fontSize="12" fontWeight="700">TWK • 30</text>
+      <text x="20" y="98" fill="#fff" fontSize="12" fontWeight="700">TIU • 35</text>
+      <text x="20" y="148" fill="#fff" fontSize="12" fontWeight="700">TKP • 45</text>
+      <text x="330" y="82" fill="#a9bcd6" fontSize="11" fontWeight="700">STASIUN PAKET</text>
+      <text x="640" y="196" fill="#a9bcd6" fontSize="11" fontWeight="700">LULUS</text>
+    </svg>
+  )
+}
+/* Live trace above the exam: one polyline in three coloured segments with
+   45° elbows at the category boundaries; the marker rides it by progress. */
+const TRACE_POINTS = [[8, 32], [170, 32], [190, 12], [360, 12], [380, 32], [592, 32]]
+function pointAlongTrace(t) {
+  let total = 0
+  const segs = []
+  for (let i = 0; i < TRACE_POINTS.length - 1; i++) {
+    const [x1, y1] = TRACE_POINTS[i]; const [x2, y2] = TRACE_POINTS[i + 1]
+    const len = Math.hypot(x2 - x1, y2 - y1)
+    segs.push({ x1, y1, x2, y2, len, start: total }); total += len
+  }
+  const d = Math.max(0, Math.min(1, t)) * total
+  const s = segs.find((sg) => d <= sg.start + sg.len) || segs[segs.length - 1]
+  const f = (d - s.start) / s.len
+  return [s.x1 + (s.x2 - s.x1) * f, s.y1 + (s.y2 - s.y1) * f]
+}
+function ExamTrace({ exam }) {
+  const progress = exam.questions.length ? exam.current / exam.questions.length : 0
+  const [mx, my] = pointAlongTrace(progress)
+  const cat = exam.questions[exam.current]?.kategori || 'TWK'
+  return (
+    <div className="exam-trace" aria-label={`Jalur ${cat}: soal ${exam.current + 1} dari ${exam.questions.length}`}>
+      <svg viewBox="0 0 600 44" role="img" aria-label="Jejak jalur ujian">
+        <polyline points="8,32 170,32 190,12 360,12 380,32 592,32" fill="none" stroke="#24406e" strokeWidth="6" strokeLinecap="round" />
+        <line x1="8" y1="32" x2="170" y2="32" stroke="#ff5a5a" strokeWidth="6" strokeLinecap="round" />
+        <line x1="190" y1="12" x2="360" y2="12" stroke="#5b9bff" strokeWidth="6" strokeLinecap="round" />
+        <line x1="380" y1="32" x2="592" y2="32" stroke="#ffb020" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="180" cy="22" r="7" fill="#fff" stroke="#0b1d3a" strokeWidth="2" />
+        <circle cx="370" cy="22" r="7" fill="#fff" stroke="#0b1d3a" strokeWidth="2" />
+        <circle cx={mx} cy={my} r="9" fill="#fff" stroke="#0b1d3a" strokeWidth="3" />
+        <circle cx={mx} cy={my} r="4" fill={LINES[cat].dark} />
+      </svg>
+      <div className="trace-labels"><span>TWK • 30</span><span>TIU • 35</span><span>TKP • 45</span><span>TERMINUS: LULUS</span></div>
+    </div>
+  )
+}
+
 // Satu sel gambar figural. Format repo: {s, f, r, d} (s = arrow/triangle/star/
 // circle/diamond/square/plus, f = black/white, r = rotasi derajat, d = jumlah titik).
 // Format lama (paket F–G/drill): {shape, fill, dots} dengan nama Indonesia.
@@ -62,12 +142,12 @@ function FigCell({ cell, size = 52 }) {
   return (
     <svg className="fig-cell" width={size} height={size} viewBox="0 0 50 50" role="img" aria-label={`${c.s} ${c.f === 'black' ? 'hitam' : 'putih'}`}>
       <g transform={`rotate(${c.r} 25 25)`}>{shapes[c.s] || shapes.square}</g>
-      {dots.slice(0, c.d).map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" fill="#FF9500" />)}
+      {dots.slice(0, c.d).map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" fill="#0b1d3a" />)}
     </svg>
   )
 }
 function QCell() {
-  return <svg className="fig-cell fig-q" width="52" height="52" viewBox="0 0 50 50" role="img" aria-label="yang dicari"><text x="25" y="33" textAnchor="middle" fontSize="26" fontWeight="700" fill="#6b7280">?</text></svg>
+  return <svg className="fig-cell fig-q" width="52" height="52" viewBox="0 0 50 50" role="img" aria-label="yang dicari"><text x="25" y="33" textAnchor="middle" fontSize="26" fontWeight="700" fill="#44546e">?</text></svg>
 }
 function FigureSVG({ figure }) {
   if (!figure) return null
@@ -190,7 +270,7 @@ export default function App() {
     <div>
       <header className="topbar">
         <div className="topbar-in">
-          <div className="logo" onClick={() => go('home')}>CAT <b>CPNS</b></div>
+          <div className="logo" onClick={() => go('home')}><span className="dots" aria-hidden="true"><i /><i /><i /></span>CAT CPNS</div>
           <nav className="nav">
             <button className={screen === 'home' ? 'active' : ''} onClick={() => go('home')}>Beranda</button>
             <button className={screen === 'formasi' ? 'active' : ''} onClick={() => go('formasi')}>Formasi CPNS</button>
@@ -203,6 +283,13 @@ export default function App() {
             {user ? (<><span className="mode-chip">Halo, {user.name}</span><button className="btn ghost small" onClick={() => { logout(); setUser(null); go('home') }}>Keluar</button></>) : (<><button className="btn ghost small" onClick={() => go('auth')}>Masuk</button><button className="btn small" onClick={() => go('auth')}>Buat Akun</button></>)}
             <button className={`hamb ${menuOpen ? 'open' : ''}`} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}><span /><span /><span /></button>
           </div>
+        </div>
+        <div className="linestrip" aria-hidden="true">
+          <svg viewBox="0 0 600 34" preserveAspectRatio="none">
+            <line x1="0" y1="9" x2="600" y2="9" stroke="#ff5a5a" strokeWidth="4" />
+            <line x1="0" y1="17" x2="600" y2="17" stroke="#5b9bff" strokeWidth="4" />
+            <line x1="0" y1="25" x2="600" y2="25" stroke="#ffb020" strokeWidth="4" />
+          </svg>
         </div>
         <div className={`mobile-menu ${menuOpen ? 'open' : ''}`}>
           <button onClick={() => go('home')}>Beranda</button>
@@ -226,7 +313,7 @@ export default function App() {
 
       <footer>
         <div className="wrap">
-          <b style={{ color: '#fff', fontSize: 20 }}>CAT CPNS</b>
+          <b>CAT CPNS</b>
           <p>LATIHAN / SIMULASI. Soal dibuat original mengikuti kisi-kisi resmi — bukan soal CPNS asli dan bukan bocoran. Tidak berafiliasi dengan BKN, KemenPANRB, atau panitia seleksi mana pun.</p>
           <p>Akun tersimpan lokal di browser Anda (localStorage). Password di-hash SHA-256 sebelum disimpan. Jangan memakai ulang password akun penting di sini.</p>
         </div>
@@ -239,23 +326,32 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
   return (
     <div>
       <section className="hero"><div className="wrap">
-        <h1>Latihan SKD seperti ujian asli. <span>110 soal, 100 menit, langsung tahu lulus atau tidak.</span></h1>
-        <p>Simulasi Computer Assisted Test (CAT) Seleksi Kompetensi Dasar: TWK, TIU, dan TKP. Timer, navigasi soal, tandai ragu-ragu, hasil dibanding passing grade, plus pembahasan tiap soal.</p>
+        <h1>Latihan SKD seperti ujian asli. <span className="twk">TWK</span> <span className="tiu">TIU</span> <span className="tkp">TKP</span> — 110 soal, 100 menit, langsung tahu lulus atau tidak.</h1>
+        <p>Simulasi Computer Assisted Test (CAT) Seleksi Kompetensi Dasar: tiga jalur, satu tujuan. Timer, navigasi soal, tandai ragu-ragu, hasil dibanding passing grade, plus pembahasan tiap soal.</p>
         <div className="hero-cta">
           {user ? <button className="btn" onClick={() => startExam(mode, paket, drillSub)}>Mulai {MODES[mode].label}</button> : <button className="btn" onClick={() => go('auth')}>Buat Akun &amp; Mulai Latihan</button>}
           <button className="btn ghost" onClick={() => go('rumus')}>Lihat Rumus &amp; Materi</button>
         </div>
+        <div className="map-card">
+          <JourneyMap />
+          <div className="map-legend">
+            <span className="twk"><i />TWK — 30 soal</span>
+            <span className="tiu"><i />TIU — 35 soal</span>
+            <span className="tkp"><i />TKP — 45 soal</span>
+            <span className="pass"><i />LULUS — ketiga jalur di atas passing grade</span>
+          </div>
+        </div>
       </div></section>
       <div className="wrap">
-        <div className="stats-strip">
-          <span><b>{TOTAL_SOAL}</b> soal di bank soal</span>
-          <span><b>7</b> paket soal (A–G)</span>
-          <span><b>110</b> soal per simulasi penuh</span>
-          <span><b>100 mnt</b> timer SKD penuh</span>
+        <div className="timetable" role="table" aria-label="Papan jadwal SKD">
+          <div><b>{TOTAL_SOAL}</b><span>soal di bank soal</span></div>
+          <div><b>7</b><span>paket soal (A–G)</span></div>
+          <div><b>110</b><span>soal per simulasi penuh</span></div>
+          <div><b>100 mnt</b><span>timer SKD penuh</span></div>
         </div>
 
         {resume && user && (
-          <div className="card" style={{ borderColor: '#FF9500' }}>
+          <div className="card resume-card">
             <h2>Lanjutkan simulasi Anda</h2>
             <p className="muted">{resume.label} — progress tersimpan otomatis. Sisa waktu berjalan dari timer saat Anda berhenti.</p>
             <button className="btn" onClick={resumeExam}>Lanjutkan Ujian</button>
@@ -287,6 +383,7 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
           <div className="mode-list">
             {Object.entries(MODES).filter(([k]) => k !== 'drill').map(([k, m]) => (
               <div key={k} className={`mode-row ${mode === k ? 'sel' : ''}`}>
+                <span className="line-dot" style={{ background: k === 'TWK' ? LINES.TWK.color : k === 'TIU' ? LINES.TIU.color : k === 'TKP' ? LINES.TKP.color : '#1e7a46' }} aria-hidden="true" />
                 <div><b>{m.label}</b><span>{m.ket} • {m.menit} menit</span></div>
                 <button className="btn small" onClick={() => { setMode(k); startExam(k, paket, drillSub) }}>{user ? 'Mulai' : 'Masuk dulu'}</button>
               </div>
@@ -324,7 +421,7 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
           </div>
         )}
 
-        <div className="card lav">
+        <div className="card timetable-card">
           <h2>Formasi CPNS 2026 — ringkas</h2>
           <p className="muted">Total 154.052 formasi. Pendaftaran 27 November–15 Desember 2026, SKD 19 Januari–7 Februari 2027, SKB Februari–Maret 2027. Kehutanan 70.000, dosen &amp; tenaga kependidikan 26.614, tenaga kesehatan 13.362.</p>
           <button className="btn dark small" onClick={() => go('formasi')}>Lihat info formasi</button>
@@ -393,14 +490,15 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
   const letters = ['A', 'B', 'C', 'D', 'E']
   return (
     <div className="wrap" style={{ paddingTop: 20 }}>
+      <ExamTrace exam={exam} />
       <div className="exam">
         <div className="exam-card">
           <div className="qmeta">
             <span className="chip">{exam.label}</span>
             <span className="chip year">Bank Soal {q.tahun}</span>
-            <span className="chip">{q.kategori} • {q.subtopik}</span>
+            <span className={`chip ${q.kategori.toLowerCase()}`}>{q.kategori} • {q.subtopik}</span>
             <span className="chip">Soal {exam.current + 1} dari {exam.questions.length}</span>
-            <span className="timer" style={{ marginLeft: 'auto' }}>Sisa waktu {fmtTime(remaining)}</span>
+            <span className={`timer ${remaining > 600 ? 'ok' : ''}`} style={{ marginLeft: 'auto' }}>Sisa waktu {fmtTime(remaining)}</span>
           </div>
           <h2 style={{ fontSize: 18, lineHeight: 1.6, whiteSpace: 'pre-line' }}>{q.soal}</h2>
           {q.figure && <FigureSVG figure={q.figure} />}
@@ -422,7 +520,7 @@ function ExamScreen({ exam, setExam, saveProgress, submitExam, now }) {
         </div>
         <aside className="side">
           <h3 style={{ marginTop: 0 }}>Palet Soal</h3>
-          <p className="muted" style={{ fontSize: 13 }}>Hijau = sudah dijawab • Kuning = ragu-ragu</p>
+          <p className="legend"><i style={{ background: '#1e7a46' }} />Sudah dijawab<br /><i style={{ background: '#ffb020' }} />Ragu-ragu (pindah jalur)<br /><i style={{ background: '#fff', border: '2px solid #2e6be6' }} />Stasiun saat ini</p>
           <div className="palette">
             {exam.questions.map((_, i) => (
               <button key={i} className={`${exam.answers[i] != null ? 'done' : ''} ${exam.flags.includes(i) ? 'flag' : ''} ${i === exam.current ? 'cur' : ''}`} onClick={() => update({ current: i })}>{i + 1}</button>
@@ -440,6 +538,10 @@ function ResultScreen({ result, go, review }) {
   const r = result.rec
   return (
     <div className="wrap" style={{ paddingTop: 20 }}>
+      <div className="card" style={{ background: '#071426', color: '#fff', borderColor: '#071426' }}>
+        <h2 style={{ color: '#fff' }}>Perjalanan selesai</h2>
+        <JourneyMap done lulus={r.lulus} />
+      </div>
       <div className="card">
         <h2>{r.lulus ? <span className="lulus">LULUS</span> : <span className="gagal">TIDAK LULUS</span>}</h2>
         <p className="muted">{r.mode} • Dijawab {r.dijawab} dari {r.jumlah} soal • {new Date(r.tanggal).toLocaleString('id-ID')}</p>
@@ -491,8 +593,8 @@ function ReviewScreen({ review, go }) {
             <div className="qmeta">
               <span className="chip">Soal {i + 1}</span>
               <span className="chip year">Bank Soal {q.tahun}</span>
-              <span className="chip">{q.kategori} • {q.subtopik}</span>
-              {flag && <span className="chip">Ragu-ragu</span>}
+              <span className={`chip ${q.kategori.toLowerCase()}`}>{q.kategori} • {q.subtopik}</span>
+              {flag && <span className="chip flag">Ragu-ragu</span>}
               <span className="chip">{ans == null ? 'Tidak dijawab' : benar ? 'Benar' : 'Salah'}</span>
             </div>
             <p style={{ whiteSpace: 'pre-line', lineHeight: 1.6, fontWeight: 600 }}>{q.soal}</p>
