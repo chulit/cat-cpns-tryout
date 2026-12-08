@@ -8,6 +8,7 @@
   --green:#1e7a46; --green-b:#34d17b; --red:#b91c1c;
   --tint-blue:#e8eef7; --tint-green:#e6f4ec; --tint-red:#fdecec; --tint-amber:#fdf3dc;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 body{margin:0;font-family:'Segoe UI','Trebuchet MS',Verdana,system-ui,sans-serif;background:var(--porcelain);color:var(--ink)}
 ::selection{background:var(--midnight);color:#fff}
@@ -49,7 +50,7 @@ a{color:var(--cobalt)}
 .topbar .btn{background:#fff;color:var(--midnight)}
 .topbar .btn:hover{background:#dbe4f0}
 .hamb{display:none;background:none;border:1px solid var(--line-d);border-radius:8px;padding:9px 10px}
-.hamb span{display:block;width:18px;height:2px;background:#fff;margin:3px 0;transition:transform .2s,opacity .2s}
+.hamb span{display:block;width:18px;height:2px;background:#fff;margin:3px 0;transition:transform 200ms var(--ease-in-out),opacity 200ms var(--ease-out)}
 .hamb.open span:nth-child(1){transform:translateY(5px) rotate(45deg)}
 .hamb.open span:nth-child(2){opacity:0}
 .hamb.open span:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
