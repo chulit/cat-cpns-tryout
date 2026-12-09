@@ -495,6 +495,7 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
               <tbody>{history.slice(0, 5).map((h) => (
                 <tr key={h.id}><td>{new Date(h.tanggal).toLocaleDateString('id-ID')}</td><td>{h.mode}</td><td>{h.total}</td><td>{h.lulus == null ? '—' : h.lulus ? 'LULUS' : 'TIDAK LULUS'}</td><td><button className="btn ghost small" disabled={!h.answers} onClick={() => onReview(h)}>Lihat</button></td></tr>
               ))}</tbody></table></div>
+            <p className="muted" style={{ marginTop: 10 }}>Tombol Lihat yang aktif hanya untuk hasil setelah update ini — pembahasan hasil lama tidak tersimpan, hanya skornya.</p>
             <button className="btn ghost small" onClick={() => go('history')}>Lihat semua riwayat</button>
           </div>
         )}
