@@ -358,7 +358,7 @@ export default function App() {
       <main className="screen" key={screen}>
       {screen === 'home' && (
         <>
-        <HomeScreen user={user} paket={paket} pickPaket={pickPaket} mode={mode} setMode={setMode} drillSub={drillSub} setDrillSub={setDrillSub} pkgObj={pkgObj} resume={resume} resumeExam={resumeExam} startExam={askStart} go={go} history={history} />
+        <HomeScreen user={user} paket={paket} pickPaket={pickPaket} mode={mode} setMode={setMode} drillSub={drillSub} setDrillSub={setDrillSub} pkgObj={pkgObj} resume={resume} resumeExam={resumeExam} startExam={askStart} go={go} history={history} onReview={openHistoryReview} />
         {confirmStart && (
           <div className="modal-backdrop" onClick={() => setConfirmStart(null)}>
             <div className="card modal" role="dialog" aria-modal="true" aria-label="Konfirmasi mulai ujian" onClick={(e) => e.stopPropagation()}>
@@ -400,7 +400,7 @@ export default function App() {
   )
 }
 
-function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillSub, pkgObj, resume, resumeExam, startExam, go, history }) {
+function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillSub, pkgObj, resume, resumeExam, startExam, go, history, onReview }) {
   return (
     <div>
       <section className="hero"><div className="wrap">
@@ -493,7 +493,7 @@ function HomeScreen({ user, paket, pickPaket, mode, setMode, drillSub, setDrillS
           <div className="card"><h2>Riwayat Saya — {history.length} hasil terakhir</h2>
             <div className="table-scroll"><table className="table"><thead><tr><th>Tanggal</th><th>Mode</th><th>Total</th><th>Status</th><th>Pembahasan</th></tr></thead>
               <tbody>{history.slice(0, 5).map((h) => (
-                <tr key={h.id}><td>{new Date(h.tanggal).toLocaleDateString('id-ID')}</td><td>{h.mode}</td><td>{h.total}</td><td>{h.lulus == null ? '—' : h.lulus ? 'LULUS' : 'TIDAK LULUS'}</td><td><button className="btn ghost small" disabled={!h.answers} onClick={() => openHistoryReview(h)}>Lihat</button></td></tr>
+                <tr key={h.id}><td>{new Date(h.tanggal).toLocaleDateString('id-ID')}</td><td>{h.mode}</td><td>{h.total}</td><td>{h.lulus == null ? '—' : h.lulus ? 'LULUS' : 'TIDAK LULUS'}</td><td><button className="btn ghost small" disabled={!h.answers} onClick={() => onReview(h)}>Lihat</button></td></tr>
               ))}</tbody></table></div>
             <button className="btn ghost small" onClick={() => go('history')}>Lihat semua riwayat</button>
           </div>
